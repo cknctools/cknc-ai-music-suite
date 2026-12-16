@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CKNC AI Music Brain Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@500;700&display=swap">
+<style>
+  :root {
+    --bg: #080807; --panel: #121110; --panel2: #1a1917; --border: #2e2d2b;
+    --text: #dedad2; --muted: #8c8881; --accent: #c4823f; --brass: #8c7355; --green: #7c9a6d;
+    --amber: #c4823f; --red: #c95d47; --blue: #c4823f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Libre Baskerville', Georgia, serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { padding: 20px 24px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, #161412, #080807); }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+  h1, h2 { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
+  h1 { margin: 0 0 4px; font-size: 1.68rem; }
+  .sub { margin: 0 0 14px; color: var(--muted); font-size: 0.88rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab {
+    background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.78rem;
+    font-family: 'Courier Prime', monospace; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .tab.active { background: linear-gradient(135deg, #784825 0%, #4f2f18 100%); color: #f5efe6; border-color: var(--brass); }
+  main { padding: 22px 24px 48px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+  .panel h2 { margin: 0 0 12px; font-size: 1.08rem; }
+  .model-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; margin-bottom: 16px;
+  }
+  .model-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .model-pill {
+    background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.78rem; font-family: 'Courier Prime', monospace;
+  }
+  .model-pill.active { background: linear-gradient(135deg, #784825 0%, #4f2f18 100%); color: #f5efe6; border-color: var(--brass); }
+  .model-intel { font-size: 0.82rem; color: var(--muted); width: 100%; margin-top: 4px; }
+  .model-intel strong { color: var(--text); }
+  label { display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--brass); margin: 10px 0 4px; font-family: 'Courier Prime', monospace; }
+  input, select, textarea {
+    width: 100%; background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 9px 11px; font-family: 'Courier Prime', monospace; font-size: 0.86rem;
+  }
+  textarea { resize: vertical; line-height: 1.45; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .btn {
+    background: linear-gradient(135deg, #784825 0%, #4f2f18 100%); color: #f5efe6; border: 1px solid var(--brass); border-radius: 6px;
+    padding: 8px 14px; font-weight: 700; font-size: 0.78rem; cursor: pointer; font-family: 'Courier Prime', monospace; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .btn.sec { background: linear-gradient(135deg, #282420 0%, #171513 100%); color: #d6cfc5; border: 1px solid #4f463e; }
+  .btn.ok { background: var(--green); color: #080807; border-color: var(--green); }
+  .meter-wrap { margin-top: 6px; }
+  .meter-head { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-family: 'Courier Prime', monospace; }
+  .bar { height: 7px; background: #1e1c1a; border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; width: 0%; background: var(--green); transition: width .15s ease, background .15s ease; }
+  .lint-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 6px; font-size: 0.8rem; font-family: 'Courier Prime', monospace;
+    background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .lint-warn { border-color: #8f3b2e; color: #e8a194; }
+  .lint-ok { border-color: #4f6344; color: #a7c499; }
+  pre {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px; white-space: pre-wrap; font-size: 0.82rem; color: var(--text); margin: 8px 0 0; font-family: 'Courier Prime', monospace;
+  }
+  details.cors-box {
+    margin-top: 12px; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 12px; font-size: 0.82rem; color: var(--muted);
+  }
+  details.cors-box summary { cursor: pointer; font-weight: 700; color: var(--accent); font-family: 'Courier Prime', monospace; }
+  .cmd-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #0d0c0b; border: 1px solid var(--border); border-radius: 5px;
+    padding: 6px 10px; margin-top: 6px; font-family: 'Courier Prime', monospace;
+    font-size: 0.78rem; color: var(--text);
+  }
+  .cmd-line code { overflow-x: auto; white-space: nowrap; }
+  .btn.xs { padding: 4px 8px; font-size: 0.74rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>CKNC AI Music Brain Studio</h1>
+    <p class="sub">Built for Suno v6.1, v6.1-wild, v6, v6-wild &amp; v6-mini &mdash; 6-Layer Prompt Architect, Live Meters, Audio/MIDI Workflows &amp; Local Ollama Runner.</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="architect">1. 6-Layer Song Architect &amp; Meters</button>
+      <button class="tab" data-tab="audio">2. Audio, MIDI &amp; Stem Workflows</button>
+      <button class="tab" data-tab="ollama">3. Local Ollama Brain Runner</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1 -->
+  <section id="tab-architect" class="view active">
+    <div class="model-bar">
+      <div class="model-pills">
+        <button class="model-pill active" data-model="v61">v6.1 (NEW)</button>
+        <button class="model-pill" data-model="v61-wild">v6.1-wild (NEW)</button>
+        <button class="model-pill" data-model="v6">v6</button>
+        <button class="model-pill" data-model="v6-wild">v6-wild</button>
+        <button class="model-pill" data-model="v6-mini">v6-mini (Free)</button>
+      </div>
+      <div id="modelIntel" class="model-intel"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>6-Layer Relational Brief Builder</h2>
+        <label for="presetSel">Quick Load Preset</label>
+        <select id="presetSel">
+          <option value="custom">-- Custom / Blank --</option>
+          <option value="pop">Modern Shimmer Synth-Pop (118 BPM · v6.1)</option>
+          <option value="hiphop">Dark Melodic Trap / Hip-Hop (138 BPM · v6.1)</option>
+          <option value="metalcore">Modern Progressive Metalcore (135 BPM · v6.1)</option>
+          <option value="edm">Sunset Progressive House / EDM (124 BPM · v6.1)</option>
+          <option value="rnb">After-Hours Late-Night Alt-R&amp;B (68 BPM · v6.1)</option>
+          <option value="indie">Modern British Indie Garage Rock (134 BPM · v6.1)</option>
+          <option value="country">Modern Heartland Country-Rock (106 BPM · v6.1)</option>
+          <option value="cinematic">Epic Hybrid Cinematic Orchestral (110 BPM · v6.1)</option>
+          <option value="wild_glitchfolk">[v6.1-wild] Industrial Hyperpop &amp; Banjo Crossover (146 BPM)</option>
+          <option value="wild_doomjazz">[v6.1-wild] Cinematic Doom Jazz &amp; Trip-Hop (78 BPM)</option>
+          <option value="mini_folk">[v6-mini] Lean Lo-Fi Acoustic Folk (76 BPM)</option>
+        </select>
+        <label for="l1">Layer 1: Identity &amp; Sub-Genre</label>
+        <input id="l1" placeholder="e.g. Modern shimmering synth-pop, sleek dark-pop crossover">
+        <label for="l2">Layer 2: Rhythm, Exact BPM &amp; Pulse</label>
+        <input id="l2" placeholder="e.g. infectious 118 BPM four-on-the-floor punchy kick, crisp gated snare">
+        <label for="l3">Layer 3: Lead Instruments &amp; Physical Foley</label>
+        <input id="l3" placeholder="e.g. lush analog Juno-60 chords paired with sparkling arpeggiated bass and muted funk guitar">
+        <label for="l4">Layer 4: Vocal Delivery &amp; Kinesthetic Mechanics</label>
+        <input id="l4" placeholder="e.g. crystalline close-mic female mezzo-soprano soaring into stacked chorus harmonies">
+        <label for="l5">Layer 5: Production Space &amp; Mix</label>
+        <input id="l5" placeholder="e.g. wide polished stereo radio mix with subtle warm analog tape saturation">
+        <label for="l6">Layer 6: Dynamic Arc</label>
+        <input id="l6" placeholder="e.g. restrained pulsing verses exploding into a euphoric dancefloor chorus">
+        <label for="vocalMode">Vocal Linter Mode (Checks Lyrics Box)</label>
+        <select id="vocalMode">
+          <option value="melodic">Melodic Singing (Allows ~ vibrato sustains, bans hyphens)</option>
+          <option value="rap">Rap / Hip-Hop / Spoken Word (Bans ~ tildes AND hyphens)</option>
+        </select>
+        <div class="row">
+          <button id="assembleBtn" class="btn">Assemble into Style Box</button>
+          <button id="copyAllBtn" class="btn sec">Copy Full Suno Pack (.md)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Copy-Ready Suno Boxes &amp; Live Meters</h2>
+        <label for="styleOut">Style Box (Target 55–85 words / Hard Cap 1,000 chars)</label>
+        <textarea id="styleOut" rows="5"></textarea>
+        <div class="meter-wrap">
+          <div class="meter-head"><span id="styleWords">0 words</span><span id="styleChars">0 / 1000 chars</span></div>
+          <div class="bar"><div id="styleFill" class="fill"></div></div>
+        </div>
+
+        <label for="excludeOut">Exclude Box</label>
+        <textarea id="excludeOut" rows="2"></textarea>
+        <div class="meter-wrap">
+          <div class="meter-head"><span>Negative Constraints</span><span id="excludeChars">0 / 1000 chars</span></div>
+          <div class="bar"><div id="excludeFill" class="fill"></div></div>
+        </div>
+
+        <label for="lyricsOut">Lyrics &amp; Meta-Tags (Sweet spot 2,500–3,200 / Safe &lt; 4,500 / Hard Cap 5,000)</label>
+        <textarea id="lyricsOut" rows="9" placeholder="[Intro | clean electric guitar arpeggio | warm synth pad]&#10;[Verse 1 | close-mic intimate vocal | tight dry drum groove]&#10;Paste or write lyrics here..."></textarea>
+        <div class="meter-wrap">
+          <div class="meter-head"><span id="lyricsWords">0 words</span><span id="lyricsChars">0 / 4500 safe (5000 max)</span></div>
+          <div class="bar"><div id="lyricsFill" class="fill"></div></div>
+        </div>
+
+        <div id="lintBox" class="lint-box lint-ok">Linter ready: zero formatting or cliché warnings.</div>
+        <div class="row">
+          <button class="btn" onclick="copyField('styleOut', this)">Copy Style</button>
+          <button class="btn sec" onclick="copyField('excludeOut', this)">Copy Exclude</button>
+          <button class="btn sec" onclick="copyField('lyricsOut', this)">Copy Lyrics</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="tab-audio" class="view">
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Audio, MIDI &amp; Studio Workflow Prompt Generator</h2>
+        <p class="sub">Generate prompts to paste into audio-capable Gemini / ChatGPT alongside your uploaded MP3, WAV, or MIDI concept.</p>
+        <label for="wfType">Workflow Mode</label>
+        <select id="wfType">
+          <option value="reverse">Mode 2: Direct Audio-to-Suno v6.1 Reverse Engineer</option>
+          <option value="stem">Mode 3: Missing Instrument / Suno Studio 2.0 Stem Rebuilder</option>
+          <option value="critique">Mode 4: Producer Song Critique &amp; Locked-Element Revision</option>
+          <option value="midi">Mode 5: v6.1 MIDI Conditioning &amp; Studio Round-Trip Blueprint</option>
+        </select>
+        <label for="wfTarget">Target Instrument / MIDI Progression / Locked Elements</label>
+        <input id="wfTarget" placeholder="e.g. Keep the 118 BPM synth bassline and chorus hook; tighten muddy Verse 2 vocals">
+        <label for="wfNotes">Extra Genre or Production Context</label>
+        <textarea id="wfNotes" rows="3" placeholder="e.g. Suno v6.1, targeting cleaner snare transient impact and low-bleed Studio stem split"></textarea>
+        <div class="row">
+          <button id="genWfBtn" class="btn">Build Workflow Prompt</button>
+          <button class="btn sec" onclick="copyPre('wfOut', this)">Copy Prompt</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Ready-to-Paste Producer Prompt</h2>
+        <pre id="wfOut"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="tab-ollama" class="view">
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Local Ollama Runner (127.0.0.1:11434)</h2>
+        <label for="ollamaUrl">Ollama Endpoint</label>
+        <input id="ollamaUrl" value="http://127.0.0.1:11434/api/generate">
+        <label for="ollamaModel">Model Name (e.g. cknc-music-brain or gemma4:e4b)</label>
+        <input id="ollamaModel" value="cknc-music-brain">
+        <label for="ollamaPrompt">Song Concept / Direction Brief</label>
+        <textarea id="ollamaPrompt" rows="5" placeholder="Write a 118 BPM shimmering synth-pop song for Suno v6.1 about driving home along the coast after midnight..."></textarea>
+        <div class="row">
+          <button id="runOllamaBtn" class="btn">Generate via Local Ollama</button>
+          <button class="btn sec" onclick="copyPre('ollamaOut', this)">Copy Output</button>
+        </div>
+        <details class="cors-box">
+          <summary>Browser CORS Setup Guide (1-Line OLLAMA_ORIGINS=* Fix)</summary>
+          <p style="margin:8px 0 4px">If your browser blocks requests from <code>file://</code> or localhost, quit the Ollama tray icon and launch Ollama with wildcard origin access:</p>
+          <div class="cmd-line"><code>$env:OLLAMA_ORIGINS="*"; ollama serve</code><button class="btn sec xs" onclick="copyText('$env:OLLAMA_ORIGINS=&quot;*&quot;; ollama serve', this)">Copy (Win)</button></div>
+          <div class="cmd-line"><code>OLLAMA_ORIGINS=* ollama serve</code><button class="btn sec xs" onclick="copyText('OLLAMA_ORIGINS=* ollama serve', this)">Copy (Mac/Linux)</button></div>
+          <p style="margin:8px 0 4px">Create the custom Brain model once from <code>03_CKNC_AI_Music_Brain</code>:</p>
+          <div class="cmd-line"><code>ollama create cknc-music-brain -f Modelfile.cknc-music-brain</code><button class="btn sec xs" onclick="copyText('ollama create cknc-music-brain -f Modelfile.cknc-music-brain', this)">Copy</button></div>
+        </details>
+      </div>
+      <div class="panel">
+        <h2>Ollama Producer Output</h2>
+        <pre id="ollamaOut">Waiting for prompt...</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const MODEL_CONFIGS = {
+  v61: {
+    label: 'Suno v6.1 (Flagship Precision)',
+    sliders: 'Weirdness: 10% (0-25%) | Style Influence: 80% | Audio Influence: 70% | Variety: 0% (Off) | Personalize: Off',
+    tip: 'Fixes muffled mixes, late-track drift & stem bleed. Follows bracketed [ ] cues, duets & MIDI conditioning tightly.'
+  },
+  'v61-wild': {
+    label: 'Suno v6.1-wild (Experimental)',
+    sliders: 'Weirdness: 50% (40-60%) | Style Influence: 60% (50-70%) | Audio Influence: 50% | Variety: 0% (strict) or 35% | Personalize: Off',
+    tip: 'Wider melodic range & organic surprises with v6.1 clarity. Use Bridge Tags for mashups; avoid bloated filler adjectives.'
+  },
+  v6: {
+    label: 'Suno v6 (Baseline)',
+    sliders: 'Weirdness: 5% (0-15%) | Style Influence: 70% | Audio Influence: 70% | Variety: 0% (Off) | Personalize: Off',
+    tip: 'Reliable fallback when preserving legacy Cover/Persona vocal warmth over v6.1 studio sheen.'
+  },
+  'v6-wild': {
+    label: 'Suno v6-wild (Legacy Explore)',
+    sliders: 'Weirdness: 25% (15-35%) | Style Influence: 68% | Audio Influence: 65% | Variety: 0-25% | Personalize: Off',
+    tip: 'Older experimental engine. Upgrade to v6.1-wild for cleaner high-end and lower stem bleed.'
+  },
+  'v6-mini': {
+    label: 'Suno v6-mini (Free)',
+    sliders: 'Weirdness: 10% (0-20%) | Style Influence: 70% | Audio Influence: 65% | Variety: 0% (Off) | Personalize: Off',
+    tip: 'A free, more efficient version of premium v6 models. Keep Style Box lean (10-25 words) to avoid instruction collapse.'
+  }
+};
+
+let activeModel = 'v61';
+
+function setModel(m) {
+  activeModel = MODEL_CONFIGS[m] ? m : 'v61';
+  document.querySelectorAll('.model-pill').forEach(b => b.classList.toggle('active', b.dataset.model === activeModel));
+  const cfg = MODEL_CONFIGS[activeModel];
+  document.getElementById('modelIntel').innerHTML = `<strong>${cfg.label}:</strong> ${cfg.sliders} &mdash; <em>${cfg.tip}</em>`;
+  updateMeters();
+}
+
+document.querySelectorAll('.model-pill').forEach(btn => btn.addEventListener('click', () => setModel(btn.dataset.model)));
+
+const PRESETS = {
+  pop: {
+    model: 'v61',
+    l1: 'Modern shimmering synth-pop',
+    l2: 'infectious 118 BPM four-on-the-floor punchy kick and crisp gated snare',
+    l3: 'lush analog Juno-60 chords paired with sparkling arpeggiated bassline and clean muted funk guitar',
+    l4: 'crystalline female mezzo-soprano delivering glossy intimate verses that soar into stacked chorus harmonies with silky vibrato',
+    l5: 'wide polished stereo radio mix',
+    l6: 'restrained pulsing verse exploding into a euphoric dancefloor chorus',
+    ex: 'screaming metal, muddiness, lo-fi crackle, country banjo, rap verses, abrasive noise',
+    mode: 'melodic'
+  },
+  hiphop: {
+    model: 'v61',
+    l1: 'Modern dark melodic trap',
+    l2: 'heavy 138 BPM half-time rolling trap drums, chest-rattling sliding 808 sub-bass, crisp triplet hi-hats and snappy rim claps',
+    l3: 'haunting minor-key reversed bell melody layered with murky analog synth pads',
+    l4: 'confident melodic male rapper blending rhythmic spoken flows with subtle pitch-corrected baritone hooks',
+    l5: 'crisp modern studio vocal foreground',
+    l6: 'moody stripped intro dropping into a massive 808 chorus',
+    ex: 'country guitar, heavy metal screaming, orchestral march, cheerful acoustic pop, EDM supersaws',
+    mode: 'rap'
+  },
+  metalcore: {
+    model: 'v61',
+    l1: 'Modern progressive metalcore',
+    l2: 'crushing 135 BPM syncopated double-kick precision and tight snapping snare',
+    l3: 'low-tuned eight-string chugging guitar riffs paired with atmospheric shimmering synth layers and sub-drop impacts',
+    l4: 'aggressive guttural male screamed verses alternating with soaring clean melodic tenor choruses',
+    l5: 'hyper-modern punchy studio wall-of-sound mix',
+    l6: 'frantic polyrhythmic verses erupting into an anthemic half-time chorus and brutal breakdown',
+    ex: 'country twang, lo-fi chillhop, hip-hop rap, acoustic folk, cheerful pop',
+    mode: 'melodic'
+  },
+  edm: {
+    model: 'v61',
+    l1: 'Euphoric sunset progressive house',
+    l2: 'soaring 124 BPM warm punchy kick and rolling sidechained bass groove',
+    l3: 'lush layered plucked chord progression, sparkling piano stabs, and warm atmospheric pads',
+    l4: 'airy emotive female vocal delivering short hypnotic chorus phrases washed in shimmering delay',
+    l5: 'wide crystalline festival stereo mix',
+    l6: 'gentle filtered intro climbing steadily into a warm hands-in-the-air melodic drop',
+    ex: 'metal guitars, trap 808s, dry acoustic folk, rap flow, abrasive dubstep',
+    mode: 'melodic'
+  },
+  rnb: {
+    model: 'v61',
+    l1: 'Atmospheric late-night alt-R&B',
+    l2: 'slow 68 BPM underwater filtered drums and deep chest-warming sub-bass',
+    l3: 'reversed lush Rhodes chords and murky analog synth pads with soft rain-on-window foley',
+    l4: 'silky brooding male tenor gliding effortlessly between intimate chest voice and airy falsetto runs',
+    l5: 'cavernous dark studio reverb with crisp dry lead focus',
+    l6: 'hypnotic smoky groove fading into a pitched-down vocal outro',
+    ex: 'bright pop, country guitar, rock drums, aggressive shouting, upbeat EDM, fast tempo',
+    mode: 'melodic'
+  },
+  indie: {
+    model: 'v61',
+    l1: 'Punchy modern British indie-garage rock',
+    l2: 'energetic 134 BPM tight crisp snare drive and driving melodic bassline',
+    l3: 'raw treble-forward Telecaster angular riffs with dry crunchy overdrive',
+    l4: 'charismatic cheeky British male vocal spitting urgent rhythmic melodies with sharp accent and minimal reverb',
+    l5: 'tight punchy modern indie-club mix',
+    l6: 'breathless infectious verses snapping straight into an explosive shout-along chorus',
+    ex: 'autotune pop, slow ballad, country steel, orchestral strings, EDM supersaws',
+    mode: 'melodic'
+  },
+  country: {
+    model: 'v61',
+    l1: 'Contemporary heartland country-rock',
+    l2: 'driving 106 BPM crisp acoustic drum kit and warm driving bass guitar',
+    l3: 'bright strumming dreadnought acoustic guitar layered with chiming Telecaster leads and subtle Hammond B3 organ swells',
+    l4: 'earnest charismatic male tenor singing relatable small-town storytelling with warm natural grit and stacked chorus harmonies',
+    l5: 'wide polished studio warmth',
+    l6: 'intimate acoustic opening lifting into an uplifting anthemic chorus',
+    ex: 'trap 808s, screaming metal, EDM supersaws, robotic autotune, dubstep',
+    mode: 'melodic'
+  },
+  cinematic: {
+    model: 'v61',
+    l1: 'Blockbuster dark hybrid action trailer score',
+    l2: 'thunderous 110 BPM war-drum taiko impacts and metallic anvil clangs',
+    l3: 'urgent frantic staccato cello ostinato rising into colossal low brass braaams and sub-bass risers',
+    l4: 'purely instrumental orchestral hybrid with epic wordless dark choir swells',
+    l5: 'massive IMAX concert-hall stereo width',
+    l6: 'brooding quiet ticking tension escalating into an apocalyptic third-act crescendo',
+    ex: 'pop singing, rap vocals, trap hi-hats, country guitar, lo-fi hiss, upbeat funk',
+    mode: 'melodic'
+  },
+  wild_glitchfolk: {
+    model: 'v61-wild',
+    l1: 'Experimental industrial hyperpop bridging organically into gritty glitch-folk',
+    l2: 'kinetic 146 BPM stuttering breakbeat drums and distorted sub-bass pulse',
+    l3: 'modular analog synth glitches trading bars with raw fingerpicked acoustic mountain banjo and metallic spring foley',
+    l4: 'unpolished erratic female vocal shifting between intimate whispered harmonies and distorted shouted hooks',
+    l5: 'wide contrasting spatial reverb and dry upfront percussion',
+    l6: 'sparse uncanny acoustic intro abruptly fracturing into an explosive electronic chorus drop',
+    ex: 'stadium reverb, generic pop production, smooth lounge jazz, polished Nashville gloss',
+    mode: 'melodic'
+  },
+  wild_doomjazz: {
+    model: 'v61-wild',
+    l1: 'Cinematic doom jazz fused with heavy trip-hop breakbeats',
+    l2: 'haunted 78 BPM swung brushed snare groove colliding with deep sub-bass drops',
+    l3: 'bowed upright acoustic bass and mournful muted trumpet layered with dusty vinyl crackle and warped tape feedback',
+    l4: 'gravelly melancholic male baritone delivering hushed spoken-sung phrases with raw breathy grit',
+    l5: 'smoky cavernous late-night analog studio warmth',
+    l6: 'slow simmering noir tension breaking into a distorted brass-and-bass bridge climax',
+    ex: 'cheerful pop, bright EDM supersaws, autotune glaze, fast metal double-kick',
+    mode: 'melodic'
+  },
+  mini_folk: {
+    model: 'v6-mini',
+    l1: 'Lo-fi acoustic folk',
+    l2: '76 BPM slow gentle groove',
+    l3: 'fingerpicked acoustic guitar and soft cello',
+    l4: 'gentle female vocal',
+    l5: 'warm intimate room sound',
+    l6: 'steady mellow progression',
+    ex: 'heavy distortion, EDM drops, trap 808s, screaming',
+    mode: 'melodic'
+  }
+};
+
+const CLICHES = ['neon shadow', 'whispers in the dark', 'echoes in the night', 'chasing ghosts', 'broken wings', 'shattered glass', 'bleeding heart', 'ashes to dust', 'symphony of pain', 'tapestry of lies'];
+const BLOAT_WORDS = ['majestic', 'celestial', 'breathtaking', 'mind-blowing', 'ethereal masterpiece'];
+const NEGATIONS = [/\bno drums\b/i, /\bno vocals\b/i, /\bwithout\s+\w+/i, /\bno autotune\b/i, /\bno singing\b/i, /\bzero vocals\b/i];
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('presetSel').addEventListener('change', (e) => {
+  const p = PRESETS[e.target.value];
+  if (!p) return;
+  if (p.model) setModel(p.model);
+  ['l1','l2','l3','l4','l5','l6'].forEach(k => document.getElementById(k).value = p[k]);
+  document.getElementById('excludeOut').value = p.ex;
+  document.getElementById('vocalMode').value = p.mode;
+  assemble();
+});
+
+function assemble() {
+  const parts = ['l1','l2','l3','l4','l5','l6'].map(k => document.getElementById(k).value.trim()).filter(Boolean);
+  document.getElementById('styleOut').value = parts.join(', ') + (parts.length ? '.' : '');
+  updateMeters();
+}
+
+document.getElementById('assembleBtn').addEventListener('click', assemble);
+
+function setMeter(fillId, pct, warnThreshold) {
+  const el = document.getElementById(fillId);
+  el.style.width = Math.min(100, pct) + '%';
+  el.style.background = pct > 100 ? 'var(--red)' : (pct >= warnThreshold ? 'var(--amber)' : 'var(--green)');
+}
+
+function updateMeters() {
+  const styleTxt = document.getElementById('styleOut').value;
+  const exTxt = document.getElementById('excludeOut').value;
+  const lyrTxt = document.getElementById('lyricsOut').value;
+  const mode = document.getElementById('vocalMode').value;
+
+  const sWords = styleTxt.trim() ? styleTxt.trim().split(/\s+/).length : 0;
+  document.getElementById('styleWords').textContent = `${sWords} words (target 55-85)`;
+  document.getElementById('styleChars').textContent = `${styleTxt.length} / 1000 chars`;
+  setMeter('styleFill', (styleTxt.length / 1000) * 100, 85);
+
+  document.getElementById('excludeChars').textContent = `${exTxt.length} / 1000 chars`;
+  setMeter('excludeFill', (exTxt.length / 1000) * 100, 85);
+
+  const lWords = lyrTxt.trim() ? lyrTxt.trim().split(/\s+/).length : 0;
+  document.getElementById('lyricsWords').textContent = `${lWords} words`;
+  document.getElementById('lyricsChars').textContent = `${lyrTxt.length} / 4500 safe (5000 max)`;
+  setMeter('lyricsFill', (lyrTxt.length / 5000) * 100, 90);
+
+  const warnings = [];
+  if (styleTxt.length > 1000) warnings.push('Style Box exceeds 1,000-char limit (Suno truncates silently).');
+  if (lyrTxt.length > 4500) warnings.push('Lyrics exceed 4,500-char safe headroom.');
+  NEGATIONS.forEach(rx => { if (rx.test(styleTxt)) warnings.push(`Negation found in Style Box (${rx.source}) — move to Exclude Box.`); });
+  if (activeModel === 'v61-wild') {
+    BLOAT_WORDS.forEach(w => { if (styleTxt.toLowerCase().includes(w)) warnings.push(`Avoid filler adjective "${w}" in v6.1-wild.`); });
+  }
+  if (activeModel === 'v6-mini' && sWords > 25) {
+    warnings.push(`v6-mini works best with lean 10-25 word prompts (currently ${sWords} words).`);
+  }
+  if (mode === 'rap' && lyrTxt.includes('~')) warnings.push('Tilde (~) found in Rap/Hip-Hop lyrics — remove to avoid pitch spikes.');
+  if (/[a-zA-Z]-[a-zA-Z]-[a-zA-Z]/.test(lyrTxt)) warnings.push('Hyphen-stretching detected (e.g. a-b-c) — causes Suno stuttering.');
+  CLICHES.forEach(c => { if (lyrTxt.toLowerCase().includes(c)) warnings.push(`Cliché detected: "${c}"`); });
+
+  const lintBox = document.getElementById('lintBox');
+  if (warnings.length) {
+    lintBox.className = 'lint-box lint-warn';
+    lintBox.textContent = 'Warnings: ' + warnings.join(' | ');
+  } else {
+    lintBox.className = 'lint-box lint-ok';
+    lintBox.textContent = `Linter ready (${MODEL_CONFIGS[activeModel].label}): zero formatting, negation, or cliché warnings.`;
+  }
+}
+
+['styleOut', 'excludeOut', 'lyricsOut', 'vocalMode'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateMeters);
+  document.getElementById(id).addEventListener('change', updateMeters);
+});
+
+async function copyField(id, btn) { await copyText(document.getElementById(id).value, btn); }
+async function copyPre(id, btn) { await copyText(document.getElementById(id).textContent, btn); }
+async function copyText(val, btn) {
+  try {
+    await navigator.clipboard.writeText(val);
+    const old = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('ok'); }, 1300);
+  } catch { alert('Clipboard copy blocked; select text manually.'); }
+}
+
+document.getElementById('copyAllBtn').addEventListener('click', (e) => {
+  const cfg = MODEL_CONFIGS[activeModel];
+  const md = `### Engine & Sliders\n- **Model:** ${cfg.label}\n- **Sliders:** ${cfg.sliders}\n\n### Style Box\n\`\`\`text\n${document.getElementById('styleOut').value}\n\`\`\`\n\n### Exclude Box\n\`\`\`text\n${document.getElementById('excludeOut').value}\n\`\`\`\n\n### Lyrics\n\`\`\`text\n${document.getElementById('lyricsOut').value}\n\`\`\`\n`;
+  copyText(md, e.target);
+});
+
+function buildWorkflow() {
+  const type = document.getElementById('wfType').value;
+  const target = document.getElementById('wfTarget').value.trim() || '[Describe target instrument, MIDI progression, locked hook, or revision goal]';
+  const notes = document.getElementById('wfNotes').value.trim() || 'None';
+  let out = '';
+  if (type === 'reverse') {
+    out = `Listen directly to the uploaded audio recording itself. Do NOT search the internet or guess from metadata.\n\n1. Analyze exact Genre/Sub-genre, BPM, Time Signature, Key/Mood, Instrument & Foley layers (with timestamps), Vocal timbre/mechanics, and Syllable rhythm per bar.\n2. Convert your analysis into a Suno v6.1 Recreation Kit:\n   - Style Box (one cohesive 55-85 word 6-Layer Relational Brief, zero negations)\n   - Exclude Box\n   - Recommended Engine & Sliders (v6.1 vs v6.1-wild, Weirdness, Style Influence, Variety: 0%)\n   - Structurally matched Lyrics/Meta-Tag blueprint matching the exact syllable pattern.\n\nFocus / Notes: ${target} | ${notes}`;
+  } else if (type === 'stem') {
+    out = `Compare the two uploaded audio files (Full Mix vs. Muted-Stem Version) OR analyze where the requested element belongs.\n\nTarget / Missing Element: ${target}\nContext: ${notes}\n\n1. Identify the exact missing/target instrument, its timestamps, frequency register, tone, rhythm, and playing technique.\n2. Write an isolated Suno Studio 2.0 Track Prompt (25-45 words) to regenerate ONLY that layer cleanly in tempo and key (leveraging v6.1 low-bleed separation), plus an Exclude Box blocking drums, vocals, and unrelated instruments.`;
+  } else if (type === 'critique') {
+    out = `Listen to my uploaded Suno track and critique it like a veteran mixing & A&R producer across: (1) Songwriting & Hook Impact, (2) Vocal Delivery & Prosody, (3) Arrangement & Pacing, (4) Mix Translation & AI Artifacts (check 200-400 Hz low-mid buildup).\n\nLOCKED ELEMENTS (DO NOT CHANGE THESE): ${target}\nExtra Context: ${notes}\n\nProvide concrete fixes and rewrite the Suno v6.1 Style Box (55-85 words), Exclude Box, and Lyrics (<4,500 chars) while preserving 100% of my Locked Elements.`;
+  } else {
+    out = `Design a Suno v6.1 MIDI Conditioning & Suno Studio 2.0 Round-Trip workflow for my harmonic/melodic idea.\n\nMIDI / Progression Details: ${target}\nContext: ${notes}\n\n1. Write a 6-Layer Suno v6.1 Style Box (55-85 words) + Exclude Box + Slider Recipe (Variety: 0%) so v6.1 locks faithfully onto the MIDI contour.\n2. Write bracketed [ ] section entry cues (which v6.1 follows tightly) for Intro, Verse, Pre-Chorus, Chorus, and Bridge.\n3. Outline the post-gen Studio Round-Trip: Low-Bleed Auto/Advanced Stem Split -> Grid Check (Shift+C) -> Get MIDI & DAW Quantize -> Carve 200-400 Hz low-mids.`;
+  }
+  document.getElementById('wfOut').textContent = out;
+}
+document.getElementById('genWfBtn').addEventListener('click', buildWorkflow);
+['wfType','wfTarget','wfNotes'].forEach(id => document.getElementById(id).addEventListener('input', buildWorkflow));
+buildWorkflow();
+
+document.getElementById('runOllamaBtn').addEventListener('click', async () => {
+  const url = document.getElementById('ollamaUrl').value.trim();
+  const model = document.getElementById('ollamaModel').value.trim();
+  const prompt = document.getElementById('ollamaPrompt').value.trim();
+  const outEl = document.getElementById('ollamaOut');
+  if (!prompt) { outEl.textContent = 'Enter a song concept first.'; return; }
+  outEl.textContent = 'Generating with ' + model + '...';
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, prompt: `[Target Suno Engine: ${MODEL_CONFIGS[activeModel].label}]\n${prompt}`, stream: false })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    outEl.textContent = data.response || JSON.stringify(data, null, 2);
+  } catch (err) {
+    outEl.textContent = 'Request failed: ' + err.message + '\nEnsure Ollama is running locally and allows browser origin (OLLAMA_ORIGINS=*).';
+  }
+});
+
+setModel('v61');
+</script>
+</body>
+</html>

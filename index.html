@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CKNC AI Music Suite &mdash; Prompt Studio, Model Playbooks &amp; Audio Brain</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@500;700&display=swap">
+<style>
+  :root {
+    --bg: #080807; --panel: #121110; --panel2: #1a1917; --border: #2e2d2b;
+    --text: #dedad2; --muted: #8c8881; --accent: #c4823f; --rust: #6e472b; --brass: #8c7355;
+    --green: #7c9a6d; --amber: #c4823f; --red: #c95d47; --blue: #c4823f; --purple: #b87c52;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Libre Baskerville', Georgia, serif;
+    background: var(--bg); color: var(--text); line-height: 1.55; position: relative;
+  }
+  .grain-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.055;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+  header {
+    padding: 20px 24px 16px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #161412 0%, #080807 100%);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .wrap { max-width: 1340px; margin: 0 auto; }
+  .head-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; }
+  h1, h2, h3, .card-title { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text); }
+  h1 { margin: 0 0 4px; font-size: 1.72rem; }
+  .badge-top {
+    font-size: 0.72rem; font-weight: 700; padding: 4px 11px; border-radius: 4px;
+    background: rgba(196,130,63,0.14); color: var(--accent); border: 1px solid #3d3126;
+    font-family: 'Courier Prime', monospace; text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .sub { margin: 0 0 14px; color: var(--muted); font-size: 0.88rem; }
+  .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-tab {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 9px 15px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.78rem;
+    font-family: 'Courier Prime', monospace; text-transform: uppercase; letter-spacing: 0.06em;
+    transition: all .15s ease;
+  }
+  .nav-tab:hover { color: var(--text); border-color: var(--brass); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, #784825 0%, #4f2f18 100%);
+    color: #f5efe6; border-color: var(--brass);
+  }
+  main { padding: 22px 24px 56px; position: relative; z-index: 1; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+  .grid-setup { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+  .panel h2 { margin: 0 0 10px; font-size: 1.14rem; }
+  .panel h3 { margin: 0 0 8px; font-size: 1rem; }
+  .stack-gap { display: flex; flex-direction: column; gap: 18px; }
+  label {
+    display: block; font-size: 0.73rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--brass); margin: 10px 0 4px; font-family: 'Courier Prime', monospace;
+  }
+  input, select, textarea {
+    width: 100%; background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 9px 11px; font-family: 'Courier Prime', monospace; font-size: 0.85rem;
+  }
+  textarea { resize: vertical; line-height: 1.45; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .btn {
+    background: linear-gradient(135deg, #784825 0%, #4f2f18 100%); color: #f5efe6; border: 1px solid var(--brass); border-radius: 6px;
+    padding: 8px 14px; font-weight: 700; font-size: 0.78rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'Courier Prime', monospace; text-transform: uppercase; letter-spacing: 0.06em; transition: filter .15s ease, border-color .15s ease;
+  }
+  .btn:hover { filter: brightness(1.08); border-color: #d19a66; }
+  .btn.sec { background: linear-gradient(135deg, #282420 0%, #171513 100%); color: #d6cfc5; border: 1px solid #4f463e; }
+  .btn.sec:hover { border-color: var(--rust); }
+  .btn.blue { background: rgba(196,130,63,0.16); color: var(--accent); border: 1px solid var(--brass); }
+  .btn.ok { background: var(--green); color: #080807; border-color: var(--green); }
+  .btn.xs { padding: 4px 9px; font-size: 0.72rem; }
+  .meter-wrap { margin-top: 6px; }
+  .meter-head { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-family: 'Courier Prime', monospace; }
+  .bar { height: 7px; background: #1e1c1a; border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; width: 0%; background: var(--green); transition: width .15s ease, background .15s ease; }
+  .lint-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 6px; font-size: 0.8rem; font-family: 'Courier Prime', monospace;
+    background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .lint-warn { border-color: #8f3b2e; color: #e8a194; }
+  .lint-ok { border-color: #4f6344; color: #a7c499; }
+  .loaded-banner {
+    display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 8px;
+    background: rgba(196,130,63,0.12); border: 1px solid var(--brass);
+    color: var(--text); font-size: 0.84rem; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .loaded-banner.show { display: flex; flex-wrap: wrap; }
+  pre {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px; white-space: pre-wrap; font-size: 0.8rem; color: var(--text); margin: 8px 0 0;
+    font-family: 'Courier Prime', monospace; max-height: 420px; overflow: auto;
+  }
+  details.cors-box, details.file-preview {
+    margin-top: 12px; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 12px; font-size: 0.82rem; color: var(--muted);
+  }
+  details.cors-box summary, details.file-preview summary {
+    cursor: pointer; font-weight: 700; color: var(--accent); user-select: none; font-family: 'Courier Prime', monospace;
+  }
+  .cmd-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #0d0c0b; border: 1px solid var(--border); border-radius: 5px;
+    padding: 6px 10px; margin-top: 6px; font-family: 'Courier Prime', monospace;
+    font-size: 0.78rem; color: var(--text);
+  }
+  .cmd-line code { overflow-x: auto; white-space: nowrap; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; margin-bottom: 18px;
+  }
+  .toolbar select, .toolbar input[type="search"] { width: auto; }
+  .toolbar input[type="search"] { flex: 1; min-width: 220px; }
+  .stats { color: var(--muted); font-size: 0.82rem; margin-left: auto; font-family: 'Courier Prime', monospace; }
+  .pill-btn {
+    background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.78rem; font-family: 'Courier Prime', monospace; text-transform: uppercase;
+  }
+  .pill-btn.active { background: linear-gradient(135deg, #784825 0%, #4f2f18 100%); color: #f5efe6; border-color: var(--brass); }
+  .formula-bar {
+    background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--brass); border-radius: 8px;
+    padding: 12px 16px; margin-bottom: 18px; font-size: 0.86rem; color: var(--muted);
+  }
+  .formula-bar strong { color: var(--accent); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-title { margin: 0; font-size: 1.05rem; }
+  .genre-pill, .cat-badge {
+    font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 4px;
+    white-space: nowrap; text-transform: uppercase; letter-spacing: 0.05em; font-family: 'Courier Prime', monospace; border: 1px solid #3d3126;
+  }
+  .genre-pill, .cat-mix { background: rgba(196,130,63,0.14); color: var(--accent); }
+  .cat-time { background: rgba(124,154,109,0.14); color: var(--green); }
+  .cat-fx { background: rgba(184,124,82,0.16); color: var(--purple); }
+  .box-label { font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--brass); margin-bottom: 4px; font-family: 'Courier Prime', monospace; }
+  .style-box, .exclude-box, .prompt-box {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; font-size: 0.82rem; color: var(--text); font-family: 'Courier Prime', monospace;
+  }
+  .exclude-box { font-size: 0.78rem; color: #d99b82; }
+  .meta { font-size: 0.8rem; color: var(--muted); }
+  .meta strong { color: var(--text); }
+  .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; align-items: center; }
+  .setup-steps { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.84rem; }
+  .setup-steps li { margin-bottom: 4px; }
+  .file-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .file-pre { max-height: 320px; overflow: auto; font-size: 0.77rem; }
+  .model-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; margin-bottom: 16px;
+  }
+  .model-pills, .sub-tabs, .engine-toggle { display: flex; flex-wrap: wrap; gap: 8px; }
+  .model-pill, .sub-tab, .engine-btn {
+    background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.78rem;
+    font-family: 'Courier Prime', monospace; text-transform: uppercase; transition: all .15s ease;
+  }
+  .model-pill:hover, .sub-tab:hover, .engine-btn:hover { color: var(--text); border-color: var(--brass); }
+  .model-pill.active, .sub-tab.active, .engine-btn.active {
+    background: linear-gradient(135deg, #784825 0%, #4f2f18 100%); color: #f5efe6; border-color: var(--brass);
+  }
+  .model-intel { font-size: 0.81rem; color: var(--muted); width: 100%; }
+  .model-intel strong { color: var(--text); }
+  .table-wrap { overflow-x: auto; }
+  table.matrix { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  table.matrix th, table.matrix td {
+    border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top;
+  }
+  table.matrix th { background: var(--panel2); color: var(--brass); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; font-family: 'Courier Prime', monospace; }
+  table.matrix td { color: var(--muted); }
+  table.matrix td strong { color: var(--text); }
+  .playbook-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.85rem; }
+  .playbook-list li { margin-bottom: 6px; }
+  .playbook-list strong { color: var(--text); }
+  .slider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-top: 10px; }
+  .slider-chip {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px;
+  }
+  .slider-chip .k { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brass); font-weight: 700; font-family: 'Courier Prime', monospace; }
+  .slider-chip .v { font-size: 0.86rem; font-weight: 700; color: var(--accent); margin-top: 2px; font-family: 'Courier Prime', monospace; }
+  .engine-pane { display: none; }
+  .engine-pane.active { display: block; }
+  .key-row { display: flex; gap: 8px; align-items: center; }
+  .key-row input { flex: 1; }
+  .honest-note {
+    margin-top: 6px; padding: 8px 10px; border-radius: 6px; font-size: 0.77rem; line-height: 1.45;
+    background: rgba(196,130,63,0.08); border: 1px solid #3d3126; color: var(--muted);
+  }
+  .dropzone {
+    margin-top: 8px; padding: 14px; border: 1.5px dashed var(--brass); border-radius: 6px;
+    background: var(--panel2); text-align: center; cursor: pointer; font-size: 0.8rem; color: var(--muted);
+    font-family: 'Courier Prime', monospace; transition: border-color .15s ease, background .15s ease;
+  }
+  .dropzone.dragover { border-color: #d19a66; background: #231e19; color: var(--text); }
+  .audio-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .audio-chip {
+    background: #171513; border: 1px solid #4f463e; border-radius: 4px; padding: 4px 8px;
+    font-size: 0.74rem; color: var(--text); font-family: 'Courier Prime', monospace;
+  }
+  .companion-strip {
+    margin-top: 26px; padding: 18px 20px; border-radius: 8px;
+    background: linear-gradient(135deg, #161412 0%, #121110 100%);
+    border: 1px solid var(--brass); display: flex; flex-wrap: wrap; gap: 14px;
+    justify-content: space-between; align-items: center;
+  }
+  .companion-strip h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .companion-strip p { margin: 0; color: var(--muted); font-size: 0.84rem; }
+  @media print {
+    header { position: static; background: #fff; border-color: #ccc; }
+    body { background: #fff; color: #111; }
+    .grain-overlay, .nav-tabs, .toolbar, .card-actions, .btn, details, .companion-strip { display: none !important; }
+    .card, .panel, .formula-bar { background: #fff; border-color: #ccc; color: #111; break-inside: avoid; }
+    .style-box, .exclude-box, .prompt-box { background: #f7f8fa; color: #111; border-color: #ddd; }
+    .sub, .meta, .box-label { color: #444; }
+  }
+</style>
+</head>
+<body>
+<div class="grain-overlay" aria-hidden="true"></div>
+<header>
+  <div class="wrap">
+    <div class="head-top">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <h1>CKNC AI Music Suite</h1>
+      </div>
+      <span class="badge-top">Built for Suno v6.1, v6.1-wild &amp; v6-mini &middot; Studio 2.0</span>
+    </div>
+    <p class="sub">Unified dark studio workstation: Dual-Engine AI Producer (Ollama + Gemini API), Model Playbooks, 100 Balanced Prompts, 12 Plugin Blueprints &amp; Portable Agent Skills.</p>
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="studio">1. Brain Studio</button>
+      <button class="nav-tab" data-tab="models">2. Model Playbooks (v6.1 / Wild)</button>
+      <button class="nav-tab" data-tab="prompts">3. 100-Prompt Starter Sheet</button>
+      <button class="nav-tab" data-tab="plugins">4. 12 Studio Plugin Prompts</button>
+      <button class="nav-tab" data-tab="pack">5. Agent Skills &amp; Setup</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= TAB 1: BRAIN STUDIO ================= -->
+  <section id="tab-studio" class="tab-view active">
+    <div id="loadedBanner" class="loaded-banner">
+      <span id="loadedBannerText"></span>
+      <button class="btn sec xs" onclick="document.getElementById('loadedBanner').classList.remove('show')">Dismiss</button>
+    </div>
+
+    <div class="model-bar">
+      <div class="model-pills" role="group" aria-label="Target Suno Engine">
+        <button class="model-pill active" data-model="v61">v6.1 (NEW)</button>
+        <button class="model-pill" data-model="v61-wild">v6.1-wild (NEW)</button>
+        <button class="model-pill" data-model="v6">v6</button>
+        <button class="model-pill" data-model="v6-wild">v6-wild</button>
+        <button class="model-pill" data-model="v6-mini">v6-mini (Free)</button>
+      </div>
+      <button class="btn sec xs" onclick="switchTab('models')">Compare Models &amp; Guide &rarr;</button>
+      <div id="modelIntel" class="model-intel"></div>
+    </div>
+
+    <div class="stack-gap">
+      <div class="grid-2">
+        <div class="panel">
+          <h2>6-Layer Relational Brief Builder</h2>
+          <label for="presetSel">Quick Load Preset</label>
+          <select id="presetSel">
+            <option value="custom">-- Custom / Blank --</option>
+            <option value="pop">Modern Shimmer Synth-Pop (118 BPM · v6.1)</option>
+            <option value="hiphop">Dark Melodic Trap / Hip-Hop (138 BPM · v6.1)</option>
+            <option value="metalcore">Modern Progressive Metalcore (135 BPM · v6.1)</option>
+            <option value="edm">Sunset Progressive House / EDM (124 BPM · v6.1)</option>
+            <option value="rnb">After-Hours Late-Night Alt-R&amp;B (68 BPM · v6.1)</option>
+            <option value="indie">Modern British Indie Garage Rock (134 BPM · v6.1)</option>
+            <option value="country">Modern Heartland Country-Rock (106 BPM · v6.1)</option>
+            <option value="cinematic">Epic Hybrid Cinematic Orchestral (110 BPM · v6.1)</option>
+            <option value="wild_glitchfolk">[v6.1-wild] Industrial Hyperpop &amp; Banjo Crossover (146 BPM)</option>
+            <option value="wild_doomjazz">[v6.1-wild] Cinematic Doom Jazz &amp; Trip-Hop (78 BPM)</option>
+            <option value="mini_folk">[v6-mini] Lean Lo-Fi Acoustic Folk (76 BPM)</option>
+          </select>
+          <label for="l1">Layer 1: Identity &amp; Sub-Genre</label>
+          <input id="l1" placeholder="e.g. Modern shimmering synth-pop, sleek dark-pop crossover">
+          <label for="l2">Layer 2: Rhythm, Exact BPM &amp; Pulse</label>
+          <input id="l2" placeholder="e.g. infectious 118 BPM four-on-the-floor punchy kick, crisp gated snare">
+          <label for="l3">Layer 3: Lead Instruments &amp; Physical Foley</label>
+          <input id="l3" placeholder="e.g. lush analog Juno-60 chords paired with sparkling arpeggiated bass and muted funk guitar">
+          <label for="l4">Layer 4: Vocal Delivery &amp; Kinesthetic Mechanics</label>
+          <input id="l4" placeholder="e.g. crystalline close-mic female mezzo-soprano soaring into stacked chorus harmonies">
+          <label for="l5">Layer 5: Production Space &amp; Mix</label>
+          <input id="l5" placeholder="e.g. wide polished stereo radio mix with subtle warm analog tape saturation">
+          <label for="l6">Layer 6: Dynamic Arc</label>
+          <input id="l6" placeholder="e.g. restrained pulsing verses exploding into a euphoric dancefloor chorus">
+          <label for="vocalMode">Vocal Linter Mode (Checks Lyrics Box)</label>
+          <select id="vocalMode">
+            <option value="melodic">Melodic Singing (Allows ~ vibrato sustains, bans hyphens)</option>
+            <option value="rap">Rap / Hip-Hop / Spoken Word (Bans ~ tildes AND hyphens)</option>
+          </select>
+          <div class="row">
+            <button id="assembleBtn" class="btn">Assemble into Style Box</button>
+            <button id="copyAllBtn" class="btn sec">Copy Full Suno Pack (.md)</button>
+            <button id="clearStudioBtn" class="btn sec">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Copy-Ready Suno Boxes &amp; Live Meters</h2>
+          <label for="styleOut">Style Box (Target 55–85 words / Hard Cap 1,000 chars)</label>
+          <textarea id="styleOut" rows="5" placeholder="Assemble Layers 1–6 or click Load in Brain Studio from Tab 3..."></textarea>
+          <div class="meter-wrap">
+            <div class="meter-head"><span id="styleWords">0 words (target 55-85)</span><span id="styleChars">0 / 1000 chars</span></div>
+            <div class="bar"><div id="styleFill" class="fill"></div></div>
+          </div>
+
+          <label for="excludeOut">Exclude Box</label>
+          <textarea id="excludeOut" rows="2" placeholder="screaming metal, muddiness, lo-fi crackle, abrasive noise..."></textarea>
+          <div class="meter-wrap">
+            <div class="meter-head"><span>Negative Constraints</span><span id="excludeChars">0 / 1000 chars</span></div>
+            <div class="bar"><div id="excludeFill" class="fill"></div></div>
+          </div>
+
+          <label for="lyricsOut">Lyrics &amp; Meta-Tags (Sweet Spot 2,500–3,200 / Safe &lt; 4,500 / Hard Cap 5,000)</label>
+          <textarea id="lyricsOut" rows="9" placeholder="[Intro | clean electric guitar arpeggio | warm synth pad]&#10;[Verse 1 | close-mic intimate vocal | tight dry drum groove]&#10;Paste or write lyrics here..."></textarea>
+          <div class="meter-wrap">
+            <div class="meter-head"><span id="lyricsWords">0 words</span><span id="lyricsChars">0 / 4500 safe (5000 max)</span></div>
+            <div class="bar"><div id="lyricsFill" class="fill"></div></div>
+          </div>
+
+          <div id="lintBox" class="lint-box lint-ok">Linter ready: zero formatting, negation, or cliché warnings.</div>
+          <div class="row">
+            <button class="btn" onclick="copyField('styleOut', this)">Copy Style</button>
+            <button class="btn sec" onclick="copyField('excludeOut', this)">Copy Exclude</button>
+            <button class="btn sec" onclick="copyField('lyricsOut', this)">Copy Lyrics</button>
+            <a href="https://suno.com/create" target="_blank" rel="noopener noreferrer" class="btn blue" id="openSunoBtn">Open Suno Create &#8599;</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Audio, MIDI &amp; Studio Workflow Prompts</h2>
+          <p class="sub" style="margin-bottom:8px">Generate structured prompts to paste into audio-capable LLMs alongside your uploaded MP3, WAV, or MIDI concept.</p>
+          <label for="wfType">Workflow Mode</label>
+          <select id="wfType">
+            <option value="reverse">Mode 2: Direct Audio-to-Suno v6.1 Reverse Engineer</option>
+            <option value="stem">Mode 3: Missing Instrument / Suno Studio 2.0 Stem Rebuilder</option>
+            <option value="critique">Mode 4: Producer Song Critique &amp; Locked-Element Revision</option>
+            <option value="midi">Mode 5: v6.1 MIDI Conditioning &amp; Studio Round-Trip Blueprint</option>
+          </select>
+          <label for="wfTarget">Target Instrument / MIDI Progression / Locked Elements</label>
+          <input id="wfTarget" placeholder="e.g. Keep the 118 BPM synth bassline and chorus hook; tighten muddy Verse 2 vocals">
+          <label for="wfNotes">Extra Genre or Production Context</label>
+          <textarea id="wfNotes" rows="3" placeholder="e.g. Suno v6.1, targeting cleaner snare transient impact and low-bleed Studio stem split"></textarea>
+          <div class="row">
+            <button id="genWfBtn" class="btn">Build Workflow Prompt</button>
+            <button class="btn sec" onclick="copyPre('wfOut', this)">Copy Prompt</button>
+          </div>
+          <label>Ready-to-Paste Producer Prompt</label>
+          <pre id="wfOut"></pre>
+        </div>
+
+        <div class="panel">
+          <div class="card-head" style="margin-bottom:8px">
+            <h2 style="margin:0">Dual-Engine AI Runner</h2>
+            <div class="engine-toggle" role="tablist" aria-label="AI Runner Engine">
+              <button class="engine-btn active" data-engine="ollama" type="button">Local Ollama (Offline)</button>
+              <button class="engine-btn" data-engine="gemini" type="button">Gemini API (Direct Fetch)</button>
+            </div>
+          </div>
+
+          <div id="engineOllamaPane" class="engine-pane active">
+            <label for="ollamaUrl">Ollama Endpoint (127.0.0.1:11434)</label>
+            <input id="ollamaUrl" value="http://127.0.0.1:11434/api/generate">
+            <label for="ollamaModel">Model Name (e.g. cknc-music-brain or gemma4:e4b)</label>
+            <input id="ollamaModel" value="cknc-music-brain">
+            <label for="ollamaPrompt">Song Concept / Direction Brief</label>
+            <textarea id="ollamaPrompt" rows="4" placeholder="Write a 118 BPM shimmering synth-pop song about driving home along the coast after midnight..."></textarea>
+            <div class="row">
+              <button id="runOllamaBtn" class="btn" type="button">Generate via Local Ollama</button>
+              <button id="loadOllamaToStudioBtn" class="btn blue" type="button">Load Output into Brain Studio Boxes</button>
+              <button class="btn sec" type="button" onclick="copyPre('aiRunnerOut', this)">Copy Output</button>
+            </div>
+            <details class="cors-box" id="corsDetails">
+              <summary>Browser CORS Setup Guide (1-Line OLLAMA_ORIGINS=* Fix)</summary>
+              <p style="margin:8px 0 4px">If your browser blocks local requests from <code>file://</code> or cknc.stream, quit the Ollama tray icon and launch Ollama with wildcard origin access:</p>
+              <div class="cmd-line"><code>$env:OLLAMA_ORIGINS="*"; ollama serve</code><button class="btn sec xs" type="button" onclick="copyText('$env:OLLAMA_ORIGINS=&quot;*&quot;; ollama serve', this)">Copy (Win)</button></div>
+              <div class="cmd-line"><code>OLLAMA_ORIGINS=* ollama serve</code><button class="btn sec xs" type="button" onclick="copyText('OLLAMA_ORIGINS=* ollama serve', this)">Copy (Mac/Linux)</button></div>
+              <p style="margin:8px 0 4px">Install the Brain Modelfile once from <code>03_CKNC_AI_Music_Brain</code>:</p>
+              <div class="cmd-line"><code>ollama create cknc-music-brain -f Modelfile.cknc-music-brain</code><button class="btn sec xs" type="button" onclick="copyText('ollama create cknc-music-brain -f Modelfile.cknc-music-brain', this)">Copy</button></div>
+            </details>
+          </div>
+
+          <div id="engineGeminiPane" class="engine-pane">
+            <label for="geminiApiKey">Gemini API Key (Saved Strictly in Browser localStorage)</label>
+            <div class="key-row">
+              <input id="geminiApiKey" type="password" autocomplete="off" placeholder="AIza...">
+              <button id="toggleKeyVisBtn" class="btn sec xs" type="button">Show</button>
+              <button id="clearGeminiKeyBtn" class="btn sec xs" type="button">Clear Key</button>
+            </div>
+            <div id="geminiKeyStatus" class="meta" style="margin-top:4px">No API key saved in this browser.</div>
+            <div class="honest-note">
+              Free tier in US/supported regions via Google AI Studio; pay-as-you-go (~$0.01/song) in UK/EEA/Switzerland. For $0 worldwide with zero API key, grab the <strong>CKNC Pro Skills (&pound;0+ / Pay What You Want)</strong> in Tab 5 and import them into the Free Google Gemini App.
+            </div>
+            <div class="grid-2" style="gap:10px">
+              <div>
+                <label for="geminiModelSel">Gemini Model</label>
+                <select id="geminiModelSel">
+                  <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+                  <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                  <option value="custom">Custom Model ID...</option>
+                </select>
+              </div>
+              <div>
+                <label for="geminiMode">Producer Mode</label>
+                <select id="geminiMode">
+                  <option value="full">Full Song + Lyrics</option>
+                  <option value="reverse">Audio Reverse-Engineer</option>
+                  <option value="stem">Missing Stem Rebuild</option>
+                  <option value="critique">Producer Critique</option>
+                </select>
+              </div>
+            </div>
+            <div id="geminiCustomModelWrap" style="display:none">
+              <label for="geminiCustomModel">Custom Gemini Model ID</label>
+              <input id="geminiCustomModel" placeholder="e.g. gemini-4-hydrogen">
+            </div>
+
+            <label>Inline Audio Upload (1–2 Files: .mp3 / .wav / .m4a / .ogg, up to ~15 MB each)</label>
+            <div id="audioDropZone" class="dropzone" tabindex="0" role="button" aria-label="Drop or click to upload 1 or 2 audio files">
+              Drop 1 or 2 audio tracks here, or click to select (.mp3, .wav, .m4a, .ogg)
+              <input id="geminiAudioInput" type="file" accept=".mp3,.wav,.m4a,.ogg,audio/*" multiple style="display:none">
+            </div>
+            <div id="audioFilesList" class="audio-chips"></div>
+
+            <label for="geminiPrompt">Song Concept / Audio Audit Brief</label>
+            <textarea id="geminiPrompt" rows="3" placeholder="Describe your song idea, target instrument stem to rebuild, or elements to lock during critique..."></textarea>
+            <div class="row">
+              <button id="runGeminiBtn" class="btn" type="button">Generate via Gemini API</button>
+              <button id="loadGeminiToStudioBtn" class="btn blue" type="button">Load Output into Brain Studio Boxes</button>
+              <button id="clearAudioBtn" class="btn sec xs" type="button">Clear Audio</button>
+              <button class="btn sec xs" type="button" onclick="copyPre('aiRunnerOut', this)">Copy Output</button>
+            </div>
+          </div>
+
+          <label>AI Producer Output</label>
+          <pre id="aiRunnerOut">Waiting for prompt...</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: MODEL PLAYBOOKS (v6.1 / WILD) ================= -->
+  <section id="tab-models" class="tab-view">
+    <div class="stack-gap">
+      <div class="panel">
+        <div class="card-head" style="margin-bottom:12px">
+          <div>
+            <h2 style="margin:0 0 4px">Suno Model Playbooks (Dec 2026 Release Intelligence)</h2>
+            <div class="meta">Select a model below for verified prompting rules, exact slider sweet spots, anti-patterns, and 1-click Brain Studio activation.</div>
+          </div>
+        </div>
+        <div class="sub-tabs" id="modelSubTabs" role="tablist">
+          <button class="sub-tab active" data-model-tab="v61">Suno v6.1 (NEW)</button>
+          <button class="sub-tab" data-model-tab="v61-wild">Suno v6.1-wild (NEW)</button>
+          <button class="sub-tab" data-model-tab="v6">Suno v6</button>
+          <button class="sub-tab" data-model-tab="v6-wild">Suno v6-wild</button>
+          <button class="sub-tab" data-model-tab="v6-mini">Suno v6-mini (Free)</button>
+        </div>
+        <div id="modelPlaybookDetail" style="margin-top:16px"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Master 5-Model Comparison Matrix</h2>
+        <div class="table-wrap">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>v6.1 (Pro)</th>
+                <th>v6.1-wild (Pro)</th>
+                <th>v6 (Pro)</th>
+                <th>v6-wild (Pro)</th>
+                <th>v6-mini (Free)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Official Suno Role</strong></td><td>Better vocals. Cleaner stems. More creative control.</td><td>More sonic range and variation.</td><td>Powerful. Versatile. Refined.</td><td>Best for experimental ideas.</td><td>A free, more efficient version of premium v6 models.</td></tr>
+              <tr><td><strong>Long-Song Stability</strong></td><td><strong>High</strong> (fixes 3–8 min drift &amp; mud)</td><td><strong>Medium-High</strong></td><td>Moderate (can fade/drift late)</td><td>Low-Moderate</td><td>Best on 2–3.5 min tracks</td></tr>
+              <tr><td><strong>Mix &amp; High-End Air</strong></td><td><strong>Crisp studio clarity</strong></td><td><strong>Crisp + organic grit</strong></td><td>Warm, occasionally muffled</td><td>Raw, uneven top end</td><td>Clean, lightweight mix</td></tr>
+              <tr><td><strong>Stem Bleed (Studio)</strong></td><td><strong>Lowest bleed</strong></td><td><strong>Low bleed</strong></td><td>Moderate reverb bleed</td><td>Moderate bleed</td><td>Moderate bleed</td></tr>
+              <tr><td><strong>Bracket [ ] &amp; Duet Sync</strong></td><td><strong>Tightest adherence</strong></td><td>Flexible / interpretive</td><td>Good</td><td>Loose</td><td>Simple tags only</td></tr>
+              <tr><td><strong>MIDI Conditioning</strong></td><td><strong>High accuracy</strong></td><td>Creative reinterpretation</td><td>Baseline</td><td>Loose</td><td>Basic</td></tr>
+              <tr><td><strong>Ideal Prompt Length</strong></td><td>55–85 words</td><td>45–70 words (lean)</td><td>55–85 words</td><td>45–70 words</td><td><strong>10–25 words (short)</strong></td></tr>
+              <tr><td><strong>Weirdness Sweet Spot</strong></td><td>0% – 25% (0–10% duets/rap)</td><td>40% – 60%</td><td>0% – 15%</td><td>15% – 35%</td><td>0% – 20%</td></tr>
+              <tr><td><strong>Style Influence</strong></td><td>70% – 85%</td><td>50% – 70%</td><td>65% – 75%</td><td>65% – 70%</td><td>65% – 75%</td></tr>
+              <tr><td><strong>Variety Slider</strong></td><td>0% (Off)</td><td>0% (strict) / 30–50% (explore)</td><td>0% (Off)</td><td>0% – 25%</td><td>0% (Off)</td></tr>
+              <tr><td><strong>Char Caps (Style / Lyrics)</strong></td><td>1,000 / 5,000 (silent cutoff)</td><td>1,000 / 5,000 (silent cutoff)</td><td>1,000 / 5,000</td><td>1,000 / 5,000</td><td>1,000 / 5,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Slider Mechanics &amp; Silent Truncation Rules</h2>
+          <ul class="playbook-list">
+            <li><strong>Variety Is a Hidden Prompt Rewriter:</strong> Setting Variety &gt; 0% silently expands and rewrites your Style Box behind the scenes before generation. Keep <strong>Variety: 0% (Off)</strong> whenever testing exact 6-Layer prompts or locking a cohesive album sound.</li>
+            <li><strong>Style Influence:</strong> Controls literal obedience to your Style Box. Use <strong>70%–85%</strong> on <code>v6.1</code>, and keep it at <strong>50%–70%</strong> on <code>v6.1-wild</code> (pushing 90%+ on <code>-wild</code> fights exploration and causes loop glitches).</li>
+            <li><strong>Weirdness:</strong> Keep <strong>0%–25%</strong> for clean commercial tracks and <strong>40%–60%</strong> on <code>v6.1-wild</code>. Above 60% risks rhythmic timing drift.</li>
+            <li><strong>Silent Truncation &amp; Pacing Sweet Spot:</strong> Suno silently drops text past 1,000 chars (Style/Exclude) and 5,000 chars (Lyrics). Keep Lyrics at <strong>2,500–3,200 chars</strong> so vocals never rush syllables.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h2>Pro Workflows: Wild-to-Lock &amp; v6.1 MIDI Round-Trip</h2>
+          <ul class="playbook-list">
+            <li><strong>2-Step "Wild Sketch &rarr; v6.1 Lock":</strong> (1) Explore in <code>v6.1-wild</code> (Weirdness 50%, Style Influence 60%) to catch an unexpected groove or vocal timbre. (2) Switch to <strong><code>v6.1</code></strong> (Weirdness 15%, Style Influence 80%) via Extend or Cover to finish cleanly.</li>
+            <li><strong>4-Step v6.1 MIDI Round-Trip:</strong> (1) Write an 8–32 bar progression in your DAW or Studio Piano Roll. (2) Generate in <code>v6.1</code> using MIDI conditioning + explicit <code>[ ]</code> cues. (3) Run low-bleed <code>Auto Split</code> / <code>Advanced Split</code> and verify grid with <code>Shift+C</code>. (4) Extract <code>Get MIDI</code>, quantize, and dynamically cut <code>200–400 Hz</code> low-mid buildup before mastering.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: 100-PROMPT STARTER SHEET ================= -->
+  <section id="tab-prompts" class="tab-view">
+    <div class="toolbar">
+      <select id="genreFilter"><option value="all">All 20 Genres (100 Prompts)</option></select>
+      <select id="promptModelTarget" title="Adapt recommended sliders for target model">
+        <option value="v61">Target Engine: Suno v6.1</option>
+        <option value="v61-wild">Target Engine: Suno v6.1-wild</option>
+        <option value="v6">Target Engine: Suno v6</option>
+        <option value="v6-wild">Target Engine: Suno v6-wild</option>
+        <option value="v6-mini">Target Engine: Suno v6-mini (Free)</option>
+      </select>
+      <input id="promptSearch" type="search" placeholder="Search BPM, instrument, vocal style, or mood...">
+      <button class="btn sec" onclick="window.print()">Print / Save PDF</button>
+      <span id="promptStats" class="stats">Showing 100 / 100</span>
+    </div>
+    <div class="formula-bar">
+      <strong>6-Layer Formula:</strong> (1) Identity &amp; Sub-Genre &rarr; (2) Rhythm &amp; BPM Pulse &rarr; (3) Lead Instruments &amp; Foley &rarr; (4) Vocal Delivery &amp; Mechanics &rarr; (5) Production Space &amp; Mix &rarr; (6) Dynamic Arc. Keep <strong>Variety: 0% (Off)</strong> for exact prompt adherence.
+    </div>
+    <div id="promptsGrid" class="grid-cards"></div>
+  </section>
+
+  <!-- ================= TAB 4: 12 STUDIO PLUGIN PROMPTS ================= -->
+  <section id="tab-plugins" class="tab-view">
+    <div class="formula-bar">
+      <strong>Suno v6.1 Low-Bleed Stem Tip:</strong> Because <code>v6.1</code> and <code>v6.1-wild</code> separate stems with less cross-bleed in Suno Studio, pair <strong>#4 Tonal De-Harsh &amp; Mud Sculptor</strong> (targeting <code>200–400 Hz</code> low-mid buildup) before <strong>#1 Vocal Air</strong> or <strong>#3 Analog Console Tape Glue</strong>.
+    </div>
+    <div class="toolbar">
+      <button class="pill-btn active" data-cat="all">All (12)</button>
+      <button class="pill-btn" data-cat="mix">Mix Utilities (4)</button>
+      <button class="pill-btn" data-cat="time">Time &amp; Modulation (4)</button>
+      <button class="pill-btn" data-cat="fx">Experimental FX (4)</button>
+      <input id="pluginSearch" type="search" placeholder="Filter by stem, knob, or effect...">
+      <span id="pluginStats" class="stats">Showing 12 / 12</span>
+    </div>
+    <div id="pluginsGrid" class="grid-cards"></div>
+  </section>
+
+  <!-- ================= TAB 5: AGENT SKILLS & SETUP ================= -->
+  <section id="tab-pack" class="tab-view">
+    <article id="gumroadSkillsCard" class="panel" style="margin-bottom:18px;border-color:var(--brass)">
+      <div class="card-head" style="flex-wrap:wrap;gap:12px">
+        <div>
+          <span class="badge-top">Final V1 &middot; Complete 2-Skill Bundle</span>
+          <h2 style="margin:6px 0 4px">CKNC Pro Agent Skills (&pound;0+ / Pay What You Want)</h2>
+          <p class="meta" style="margin:0">Tabs 1&ndash;4 (Brain Studio, 5-Model Playbooks, 100 Prompts, 12 Studio Plugins) + <code>Modelfile.cknc-music-brain</code> are <strong>100% free right here in your browser</strong>. Grab both portable AI Agent Skill ZIPs via Gumroad PWYW (&pound;0+):</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px">
+        <div class="style-box" style="display:flex;flex-direction:column;gap:6px">
+          <div class="box-label" style="margin:0">1. CKNC AI Music Brain Pro (cknc-ai-music-brain.zip)</div>
+          <ul class="setup-steps" style="margin:2px 0 0">
+            <li><strong>All 7 Operating Modes</strong> including <strong>Mode 7: Google Sheets Album Batcher</strong> (multi-track album &amp; EP sheet generator)</li>
+            <li><strong>Law #8: Meaning-Before-Rhyme &amp; Rap Craft</strong>, zero-bleed duet tags &amp; open-vowel chorus anchoring</li>
+            <li><strong>Sub-Genre Clarification Gate</strong> + 10-genre Preset &amp; Clich&eacute; Blacklist Vault (<code>genre_presets.md</code>)</li>
+            <li>Strictly opt-in Artist &amp; Album Sonic DNA template (<code>artist_dna.md</code>)</li>
+          </ul>
+        </div>
+        <div class="style-box" style="display:flex;flex-direction:column;gap:6px">
+          <div class="box-label" style="margin:0">2. CKNC Distributor Prep (cknc-distributor-prep.zip)</div>
+          <ul class="setup-steps" style="margin:2px 0 0">
+            <li>Copy-paste DSP upload metadata sheet (Title, Legal Songwriter credits, Explicit tag, Monetization opt-outs)</li>
+            <li><strong>5-Category DDEX AI Credits Guide</strong> mapped cleanly to human vs. AI workflows</li>
+            <li>Live Distributor AI Policy Matrix (DistroKid, TuneCore, LANDR, Too Lost, RouteNote, CD Baby)</li>
+            <li>Pre-upload <code>3000&times;3000</code> cover art gate &amp; <code>YYYY-MM-DD_TrackTitle_Proof</code> rights checklist</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <a id="gumroadSkillsCta" href="https://ckncrecords.gumroad.com/l/cknc-skills" target="_blank" rel="noopener noreferrer" class="btn">Get Both Pro Skills on Gumroad (&pound;0+ / Pay What You Want) &#8599;</a>
+        <span class="meta">Enter <strong>&pound;0</strong> to download free, or pay what you want to support CKNC open music tools.</span>
+      </div>
+    </article>
+
+    <div class="grid-setup">
+      <div class="panel">
+        <h3>1. Google Gemini Skills (Free $0 / AI Plus / AI Pro)</h3>
+        <ol class="setup-steps">
+          <li>Grab the <strong>&pound;0+ Pro Skills bundle</strong> on Gumroad above.</li>
+          <li>Import <code>cknc-ai-music-brain.zip</code> or <code>cknc-distributor-prep.zip</code> as a <strong>Google Gemini Skill</strong>.</li>
+          <li>Unlocks <strong>Mode 7 (Google Sheets Album Batcher)</strong> and <strong>Law #8</strong> inside Google Workspace.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>2. Claude (Claude Skills &amp; Projects)</h3>
+        <ol class="setup-steps">
+          <li>Upload the <code>.zip</code> Skill directly, or create a new <strong>Claude Project</strong>.</li>
+          <li>Attach <code>SKILL.md</code> plus its companion reference <code>.md</code> files under <strong>Project Knowledge</strong>.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>3. ChatGPT (Custom GPT / Projects / Portable .md)</h3>
+        <ol class="setup-steps">
+          <li>Create a new <strong>Project</strong> or <strong>Custom GPT</strong>.</li>
+          <li>Paste <code>SKILL.md</code> into <strong>Instructions</strong> and upload the reference <code>.md</code> files to <strong>Knowledge</strong>.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>4. Local Ollama (100% Free &amp; Offline)</h3>
+        <ol class="setup-steps">
+          <li>Download <code>Modelfile.cknc-music-brain</code> free directly below.</li>
+          <li>Run <code>ollama create cknc-music-brain -f Modelfile.cknc-music-brain</code>.</li>
+          <li>For browser use in Tab 1, launch with <code>OLLAMA_ORIGINS=*</code>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px">
+      <h2>Google Gemini Skills &amp; Tier Guide + Suno Studio 32-bit WAV Export Tip</h2>
+      <div class="table-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Tier / Plan</th>
+              <th>Context Window &amp; Audio Upload</th>
+              <th>Best CKNC Setup</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Gemini Free ($0)</strong></td>
+              <td>32K context window + up to 10-min audio upload per message</td>
+              <td>Import <strong><code>cknc-ai-music-brain.zip</code></strong> (&pound;0+ Gumroad bundle) as a Google Gemini Skill (loads core <code>SKILL.md</code> instructions cleanly while keeping <code>genre_presets.md</code> &amp; <code>artist_dna.md</code> modular).</td>
+            </tr>
+            <tr>
+              <td><strong>Gemini AI Plus ($4.99/mo)</strong></td>
+              <td>Expanded context window + Google Workspace + audio uploads</td>
+              <td>Full <strong><code>cknc-ai-music-brain.zip</code></strong> + <strong><code>cknc-distributor-prep.zip</code></strong> + <strong>Mode 7 (Google Sheets Album Batcher)</strong> + reference audio audits.</td>
+            </tr>
+            <tr>
+              <td><strong>Gemini AI Pro ($19.99/mo)</strong></td>
+              <td>1M+ token context window</td>
+              <td>Holds both Pro Skills, entire album lyric sheets, <strong>Law #8</strong> rap craft revisions, and multi-track A/B stems simultaneously.</td>
+            </tr>
+            <tr>
+              <td><strong>Suno Studio 32-bit WAV Export Tip</strong></td>
+              <td>Premier / Platinum Suno plans</td>
+              <td>Export unlimited <strong>32-bit WAVs</strong> directly inside Suno Studio without spending monthly song download credits, then master and prep release metadata with <strong><code>cknc-distributor-prep.zip</code></strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="packGrid" class="stack-gap"></div>
+  </section>
+
+  <section class="companion-strip" aria-label="CKNC Companion Tools">
+    <div>
+      <h3>Companion Tool: CKNC AI Audio Cleaner (48 kHz / 24-bit Neural Stem &amp; De-Shimmer Studio)</h3>
+      <p>Neural de-shimmer, phase-locked BS-RoFormer stems, boxy-room cleanup, and -14 LUFS / -1.0 dBTP True-Peak mastering.</p>
+    </div>
+    <div class="row" style="margin-top:0">
+      <a href="https://www.youtube.com/@cknctools" target="_blank" rel="noopener noreferrer" class="btn blue">CKNC AI Audio Cleaner &mdash; Preview &amp; Release Updates on YouTube (@cknctools) &#8599;</a>
+      <a href="https://github.com/cknctools/cknc-ai-music-suite" target="_blank" rel="noopener noreferrer" class="btn sec">Music Suite GitHub &#8599;</a>
+      <a href="https://ckncrecords.gumroad.com/l/tipjar" target="_blank" rel="noopener noreferrer" class="btn">Tip Jar &#9749;</a>
+    </div>
+  </section>
+</main>
+
+<script>
+const PROMPTS = [
+  {id:1,g:"01. Modern Pop & Synth-Pop",t:"Midnight Shimmer Synth-Pop",s:"Modern shimmering synth-pop, infectious 118 BPM four-on-the-floor punchy kick and crisp gated snare, lush analog Juno-60 chords paired with sparkling arpeggiated bassline and clean muted funk guitar, crystalline female mezzo-soprano delivering glossy intimate verses that soar into stacked chorus harmonies with silky vibrato, wide polished stereo radio mix, restrained pulsing verse exploding into a euphoric dancefloor chorus.",e:"screaming metal, muddiness, lo-fi crackle, country banjo, rap verses, abrasive noise",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:2,g:"01. Modern Pop & Synth-Pop",t:"Minimalist Dark Pop Earworm",s:"Moody minimalist alt-pop, hypnotic 102 BPM dry finger-snap pocket and tight sub-bass thump, sparse plucked muted synth bell and subtle sub-harmonic pad, breathy close-mic female alto delivering deadpan whispered intimacy with crisp consonant articulation and subtle harmonic doubles, ultra-dry Scandinavian pop production with surgical stereo space, razor-tight quiet verse bursting into a wide sub-heavy hook.",e:"rock guitar solos, busy drums, orchestral bloat, country twang, screaming, vintage vinyl noise",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:3,g:"01. Modern Pop & Synth-Pop",t:"Euphoric Festival Electropop",s:"High-energy anthemic electropop, driving 126 BPM sidechained synth bass and punchy stadium kick, towering layered supersaw chords and bright piano stabs with crisp white-noise risers, powerhouse soaring female soprano belting emotional hooks with clean controlled sustain, gleaming modern festival stereo clarity with wide punchy low end, tension-filled filtered snare-roll pre-chorus detonating into an unstoppable arms-up anthem chorus drop.",e:"country acoustic, blues harmonica, lo-fi tape wobble, death metal, monotone rap",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:4,g:"01. Modern Pop & Synth-Pop",t:"Bedroom Indie-Pop Groove",s:"Sun-drenched bedroom indie-pop, bouncy 112 BPM tight dry acoustic drum kit and rubbery chorus-drenched bass guitar, warm Wurlitzer electric piano and jangly clean Stratocaster chords, relaxed warm male tenor singing effortlessly cool conversational melodies with soft falsetto lifts, warm nostalgic indie production with subtle room ambience, laid-back sunny verse blooming effortlessly into a catchy whistle-bright chorus.",e:"heavy distortion, screaming, dubstep wobbles, country steel, harsh club compression",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:5,g:"01. Modern Pop & Synth-Pop",t:"Heartbreak Piano Power-Pop",s:"Emotional modern pop ballad, rising 82 BPM cinematic pulse with deep acoustic kick and resonant snare, grand felt piano chords joined by warm sweeping cello pads and crisp clean guitar swells, vulnerable expressive female lead vocal starting in an intimate whisper before erupting into a raw soaring belted climax, wide warm studio acoustics, delicate piano intro building steadily to a towering final chorus.",e:"trap hi-hats, rap flow, EDM drops, heavy metal, country twang, robotic autotune",sl:"Weirdness: 0% | Style Influence: 70% | Variety: Off"},
+  {id:6,g:"02. Hip-Hop & Trap",t:"Dark Melodic Trap Anthem",s:"Modern dark melodic trap, heavy 138 BPM half-time rolling trap drums, chest-rattling sliding 808 sub-bass, crisp triplet hi-hats and snappy rim claps, haunting minor-key reversed bell melody layered with murky analog synth pads, confident melodic male rapper blending rhythmic spoken flows with subtle pitch-corrected baritone hooks, crisp modern studio vocal foreground, moody stripped intro dropping into a massive 808 chorus.",e:"country guitar, heavy metal screaming, orchestral march, cheerful acoustic pop, EDM supersaws",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:7,g:"02. Hip-Hop & Trap",t:"Golden Era NYC Boom Bap",s:"Classic 1990s New York boom bap, head-nodding 92 BPM MPC swung drum break with punchy raw kick and cracking snare, chopped soulful Rhodes jazz piano sample and warm upright bass groove with subtle vinyl crackle, razor-sharp articulate male MC spitting intricate storytelling bars with confident breath control and crisp dry presence, warm analog SP-1200 studio grit, unbroken rhythmic pocket with DJ scratch break.",e:"autotune singing, trap 808 glides, EDM synths, country twang, rock distortion",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:8,g:"02. Hip-Hop & Trap",t:"High-Energy Club Trap Banger",s:"High-impact modern club trap, relentless 146 BPM booming distorted 808 kick and razor-sharp rapid hi-hat rolls, aggressive brassy synth stabs paired with ominous dark piano chords and siren riser accents, commanding charismatic male rapper delivering punchy high-energy verses with rhythmic adlib callouts, loud punchy club master clarity, tense filtered buildup detonating into an explosive bass-heavy hook.",e:"acoustic folk, slow ballad, soft jazz, country steel, operatic vocals, lo-fi crackle",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:9,g:"02. Hip-Hop & Trap",t:"Conscious Jazz-Rap Storytelling",s:"Soulful conscious jazz-rap, smooth 88 BPM tight live-pocket drum groove and rich walking bassline, warm muted trumpet phrases layered over upright jazz piano chords and clean subtle guitar comps, thoughtful expressive male lyricist delivering poetic conversational bars backed by warm soulful chorus harmonies, rich vintage studio console warmth, reflective verses opening into an uplifting brass-accented hook.",e:"aggressive trap, autotune, heavy metal, EDM drops, abrasive distortion",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:10,g:"02. Hip-Hop & Trap",t:"West Coast G-Funk Synth Hip-Hop",s:"Classic sunny West Coast synth-funk hip-hop, laid-back 96 BPM heavy slamming kick, crisp handclap snare, and deep rubbery Moog bassline, signature high-pitched portamento whistle synth lead paired with clean funky rhythm guitar chords, smooth confident male rapper riding the groove with effortless swagger and relaxed phrasing, warm crisp 1990s studio console punch, steady cruising verses lifting into a catchy chorus.",e:"metal guitars, country banjo, fast drill hi-hats, screaming, sad acoustic ballad",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:11,g:"03. Post-Hardcore & Metalcore",t:"Djent-Inflected Modern Metalcore",s:"Modern progressive metalcore, crushing 135 BPM syncopated double-kick precision and tight snapping snare, low-tuned eight-string chugging guitar riffs paired with atmospheric shimmering synth layers and sub-drop impacts, aggressive guttural male screamed verses alternating with soaring clean melodic tenor choruses, hyper-modern punchy studio wall-of-sound mix, frantic polyrhythmic verses erupting into an anthemic half-time chorus and brutal breakdown.",e:"country twang, lo-fi chillhop, hip-hop rap, acoustic folk, cheerful pop",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:12,g:"03. Post-Hardcore & Metalcore",t:"2000s Melodic Post-Hardcore",s:"Emotional melodic post-hardcore, urgent 156 BPM driving punk-infused drums and propulsive picked bass, dual interlocking bright-and-crunchy Les Paul octave lead guitars, raw impassioned male tenor singing vulnerable strained clean melodies backed by desperate unfiltered throat screams, gritty 2000s live-room rock production with punchy drum overheads, frantic emotional verses colliding into a massive bittersweet singalong chorus.",e:"EDM drops, trap 808s, autotune pop, smooth jazz, banjo, chillout",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:13,g:"03. Post-Hardcore & Metalcore",t:"Industrial Nu-Metalcore Assault",s:"Dark industrial nu-metalcore, stomping 108 BPM mechanical groove and earth-shaking sub-808 drops, down-tuned dissonant pitch-shifted guitar riffs layered with harsh modular synth distortion and metallic clang foley, venomous rhythmic shouted male vocals morphing into serrated throat screams, cold sterile hyper-compressed industrial mix, brooding distorted industrial intro slamming mercilessly into a vicious bounce-heavy chugging breakdown and guttural outro.",e:"clean acoustic ballad, upbeat pop, smooth R&B, country fiddle, jazz horns",sl:"Weirdness: 10% | Style Influence: 75% | Variety: Off"},
+  {id:14,g:"03. Post-Hardcore & Metalcore",t:"Atmospheric Symphonic Metalcore",s:"Cinematic symphonic metalcore, driving 144 BPM thunderous double-bass gallop and cavernous snare, soaring melodic lead guitars intertwined with dramatic minor-key string ensemble and gothic choir pads, fierce commanding female unclean screams trading off with powerful operatic-tinged clean alto choruses, huge wide arena-metal stereo depth, relentless battle-paced double-kick verses opening into a majestic soaring cinematic chorus and crushing bridge.",e:"lo-fi beats, rap flow, country twang, funk bass, dry bedroom acoustic",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:15,g:"03. Post-Hardcore & Metalcore",t:"Raw Chaotic Hardcore Punk",s:"Uncompromising chaotic hardcore punk, blistering 176 BPM relentless D-beat drums and snarling overdriven bass, dissonant feedback-drenched tube-amp guitar chords, unhinged desperate male hardcore bark delivered with throat-shredding urgency and raw gang shouts, gritty live basement analog tape mix with raw unpolished energy, explosive sudden feedback-laced start barreling relentlessly into a crushing slow-motion half-time sludge breakdown.",e:"autotune, polished pop, EDM synths, acoustic folk, clean R&B, orchestral strings",sl:"Weirdness: 10% | Style Influence: 75% | Variety: Off"},
+  {id:16,g:"04. Indie Rock & Alternative",t:"Modern British Garage Revival",s:"Punchy modern British indie-garage rock, energetic 134 BPM tight crisp snare drive and driving melodic bassline, raw treble-forward Telecaster angular riffs with dry crunchy overdrive, charismatic cheeky British male vocal spitting urgent rhythmic melodies with sharp accent and minimal reverb, tight punchy modern indie-club mix, breathless infectious verses snapping straight into an explosive shout-along chorus.",e:"autotune pop, slow ballad, country steel, orchestral strings, EDM supersaws",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:17,g:"04. Indie Rock & Alternative",t:"90s Seattle Grunge Anthem",s:"Raw 1990s Seattle grunge rock, heavy 110 BPM thick acoustic drum kit and fuzzy distorted Precision bass, sludgy detuned Fender Jaguar power chords alternating between chorus-pedaled quiet clean arpeggios, anguished gravelly male baritone singing brooding weary verses that explode into raw ragged choruses, gritty analog studio warmth with wide snare ambience, quiet-loud-quiet dynamic tension erupting into feedback-soaked intensity.",e:"glossy pop synths, autotune, EDM drops, hip-hop hi-hats, bright country",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:18,g:"04. Indie Rock & Alternative",t:"Lush Dream-Pop Shoegaze",s:"Ethereal dreamy shoegaze indie rock, swaying 104 BPM reverb-washed live snare groove and warm melodic fuzz bass, towering walls of reverse-reverb Jazzmaster guitars and shimmering chorus-soaked arpeggios, soft airy female soprano floating effortlessly inside the dense guitar haze with delicate whispered harmonies, warm tape-saturated wall-of-sound mix, hypnotic swirling verses blooming into an overwhelming sonic crescendo.",e:"dry acoustic country, rap flow, trap 808s, harsh metalcore screams, bright EDM",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:19,g:"04. Indie Rock & Alternative",t:"Widescreen Modern Alt-Rock",s:"Anthemic widescreen alternative rock, driving 126 BPM thunderous tom-driven beat and thick punchy bassline, chiming delay-drenched U2-style electric guitars paired with warm analog synth pads and crunchy rhythm power chords, passionate soaring male tenor singing earnest arena hooks with raw emotional belt, gleaming modern stadium rock mix, atmospheric pulsing verses bursting into a massive singalong chorus.",e:"lo-fi crackle, trap hi-hats, death metal growls, country banjo, smooth jazz",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:20,g:"04. Indie Rock & Alternative",t:"Angular Post-Punk Revival",s:"Taut nocturnal post-punk revival, relentless 142 BPM motorik snare-and-hi-hat drive and prominent trebly picked bassline, sharp jangly chorus-effected baritone guitar melodies paired with cold dark analog synth textures, detached baritone male vocal delivering urgent deadpan spoken-sung verses with brooding British intensity, crisp dry 1980s Manchester studio edge, tense driving groove snapping into a stark hypnotic refrain.",e:"country acoustic, cheerful pop, trap 808s, tropical house, blues harmonica",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:21,g:"05. EDM, House & Melodic Techno",t:"Sunset Progressive House Anthem",s:"Euphoric sunset progressive house, soaring 124 BPM warm punchy kick and rolling sidechained bass groove, lush layered plucked chord progression, sparkling piano stabs, and warm atmospheric pads, airy emotive female vocal delivering short hypnotic chorus phrases washed in shimmering delay, wide crystalline festival stereo mix, gentle filtered intro climbing steadily into a warm hands-in-the-air melodic drop.",e:"metal guitars, trap 808s, dry acoustic folk, rap flow, abrasive dubstep",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:22,g:"05. EDM, House & Melodic Techno",t:"Berlin Warehouse Melodic Techno",s:"Hypnotic Berlin melodic techno, driving 126 BPM deep analog sub-kick and crisp rolling off-beat shakers, dark evolving Moog bassline intertwined with emotive sweeping analog arpeggio synths and cavernous snare hits, purely instrumental electronic club arrangement with distant ghostly texture swells, massive dark concrete warehouse reverb, relentless hypnotic build stripping down into an intense atmospheric breakdown before slamming back into full groove.",e:"lead singing, rap verses, acoustic guitar, country twang, bright cheesy pop",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:23,g:"05. EDM, House & Melodic Techno",t:"Festival Future Bass Euphoria",s:"Emotional festival future bass, uplifting 150 BPM half-time punchy snare crack and deep warm sub-bass, shimmering LFO-modulated supersaw chord stacks paired with sparkling bell arpeggios and crisp vocal-chop leads, bright expressive female soprano singing soaring pop-EDM hooks with airy falsetto lifts, loud modern wide festival stereo master, tender acoustic-tinged build exploding into massive sidechained synth chords.",e:"country banjo, death metal, gritty blues, slow lo-fi crackle, dry rap",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:24,g:"05. EDM, House & Melodic Techno",t:"Organic Deep House & Percussion",s:"Warm organic deep house, hypnotic 120 BPM soft round sub-kick and intricate wooden bongo-shaker percussion, glowing marimba motifs layered over warm analog Rhodes swells and subtle ocean-breeze foley, soulful sparse whispered female vocal harmonies woven softly into the groove, warm sunlit open-air club acoustics, unhurried hypnotic club flow blossoming gracefully across a warm melodic breakdown and effortless dancefloor swell.",e:"heavy distortion, screaming, fast drum and bass, country twang, harsh shrill synths",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:25,g:"05. EDM, House & Melodic Techno",t:"Acid-Tinged Peak-Time Techno",s:"Relentless peak-time acid techno, pounding 134 BPM distorted rumble kick and razor-sharp 909 hi-hats, squelching resonant TB-303 acid sequence twisting over dark metallic percussion hits and industrial tension risers, purely instrumental warehouse DJ-tool mix with raw analog grit, cavernous dark club stereo width, punishing hypnotic warehouse energy building through sweeping filter resonance before peaking after a taut white-noise breakdown drop.",e:"vocals, singing, acoustic instruments, pop chords, country, jazz, soft lo-fi",sl:"Weirdness: 10% | Style Influence: 75% | Variety: Off"},
+  {id:26,g:"06. R&B & Soul",t:"After-Hours Toronto Alt-R&B",s:"Atmospheric late-night alt-R&B, slow 68 BPM underwater filtered drums and deep chest-warming sub-bass, reversed lush Rhodes chords and murky analog synth pads with soft rain-on-window foley, silky brooding male tenor gliding effortlessly between intimate chest voice and airy falsetto runs, cavernous dark studio reverb with crisp dry lead focus, hypnotic smoky groove fading into a pitched-down vocal outro.",e:"bright pop, country guitar, rock drums, aggressive shouting, upbeat EDM, fast tempo",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:27,g:"06. R&B & Soul",t:"Velvet Neo-Soul Pocket",s:"Warm organic neo-soul, loose human 86 BPM behind-the-beat snare pocket and round Fender Precision bass, lush Rhodes Mark I jazz voicings and subtle clean wah guitar licks, soulful rich female alto delivering unhurried honeyed runs, natural breathy phrasing, and stacked gospel-tinged background thirds, warm 1970s analog console saturation, intimate pocket groove opening into an improvised vocal vamp outro.",e:"EDM supersaws, harsh autotune, heavy metal, country banjo, rigid robotic drums",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:28,g:"06. R&B & Soul",t:"Modern Trap-Soul Confession",s:"Modern dark trap-soul, moody 74 BPM crisp rolling hi-hats and deep round 808 sub-bass, haunting filtered synth-pad wash and melancholic electric guitar arpeggio, emotive male R&B baritone blending rhythmic melodic phrasing with aching falsetto turns and subtle pitch-corrected shimmer, clean high-headroom modern R&B mix, stripped guitar-and-vocal verse dropping smoothly into a full sub-heavy 808 chorus bounce.",e:"rock distortion, country fiddle, orchestral march, hyperpop, screaming",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:29,g:"06. R&B & Soul",t:"Cinematic Torch-Song Soul",s:"Dramatic retro-modern soul ballad, slow burning 64 BPM 6/8 sway, live brushed snare and deep upright bass pulse, smoky Hammond B3 organ swells paired with clean tremolo guitar and muted brass stabs, commanding powerhouse female soul belter delivering raw aching grit, dramatic gospel-trained melismas, and sustained cry vibrato, rich vintage analog plate reverb, quiet simmering verse erupting into a spine-tingling bridge climax.",e:"trap 808s, EDM synths, robotic autotune, rap verses, hyperpop",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:30,g:"06. R&B & Soul",t:"Minimalist Glitch Alt-Soul",s:"Experimental avant-garde alt-R&B, fragmented 92 BPM tactile foley percussion and sub-heavy bass drops, warm detuned upright piano and granular plucked harp textures, fragile intimate female soprano layering whisper-close breathy leads with tight dissonant harmonies, stark hyper-detailed stereo field, tense sparse intimate verses fracturing delicately into an ethereal polyphonic vocal chorus bloom and soft glitchy fade.",e:"stadium rock, Nashville country, four-on-the-floor EDM, shouting, generic radio pop",sl:"Weirdness: 15% | Style Influence: 70% | Variety: Off"},
+  {id:31,g:"07. Lo-Fi & Chillhop",t:"Rainy Tokyo Train Lo-Fi",s:"Nostalgic lo-fi chillhop instrumental, laid-back 76 BPM dusty boom-bap swing with soft muted kick and crisp vinyl snare, warm tape-warped Rhodes electric piano jazz chords paired with mellow nylon guitar plucks and soft rain-and-rail foley, purely instrumental chillbeat arrangement, cozy worn-cassette analog saturation and gentle high-cut warmth, hypnotic seamless loop evolving gently with a muted trumpet phrase.",e:"vocals, singing, rap, spoken word, choir, harsh EDM, metal guitars, bright treble",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:32,g:"07. Lo-Fi & Chillhop",t:"Midnight Vinyl Jazzhop",s:"Warm late-night jazzhop instrumental, unhurried 82 BPM swung brush snare and deep muted upright bass walk, dusty sampled upright piano voicings and mellow tenor saxophone phrases layered with subtle needle-crackle foley, purely instrumental jazzbeat mix, intimate smoky bedroom tape warmth, relaxed head-nodding late-night groove evolving subtly with warm brass accents before gently stripping down to piano and crackle.",e:"vocals, singing, humming, rap, adlibs, heavy distortion, club kick",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:33,g:"07. Lo-Fi & Chillhop",t:"Cozy Fireplace Acoustic Chillhop",s:"Gentle acoustic lo-fi chillhop instrumental, soft 72 BPM pillowy rimshot beat and warm sub-sine bass, fingerpicked warm parlor acoustic guitar and delicate glockenspiel chimes over subtle hearth fire-crackle foley, dedicated acoustic instrumental arrangement, soft analog saturation and cozy narrow-midrange warmth, steady soothing acoustic progression with subtle brush textures drifting peacefully into a warm lingering acoustic chord fade.",e:"vocals, singing, rap, screaming, harsh snares, EDM drops, heavy bass distortion",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:34,g:"07. Lo-Fi & Chillhop",t:"Dreamy Synth-Lo-Fi Haze",s:"Ambient dream-lo-fi chillbeat instrumental, floating 80 BPM sidechained soft kick and crisp lo-fi clap, lush detuned Juno pad chords and nostalgic bell synth melody washed in warm tape wow-and-flutter, purely instrumental melodic synth loop, hazy pastel analog stereo spread, drifting contemplative dream-synth verses subtly brightening with soft counter-melody chimes and tape echoes before fading softly.",e:"vocals, lyrics, rap, choir, aggressive drums, heavy metal, bright club EDM",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:35,g:"07. Lo-Fi & Chillhop",t:"Dusty Boom-Bap Coffee Shop",s:"Classic SP-404 style chillhop instrumental, crunchy 88 BPM neck-snapping swung boom-bap drums and warm subby bassline, chopped soulful electric guitar riffs and mellow Wurlitzer stabs layered with faint espresso-bar ambience foley, strictly instrumental beat tape style, punchy 12-bit sampler grit, steady addictive head-nodding groove dropping drums out briefly for a warm dusty four-bar Rhodes turnaround and bass return.",e:"vocals, rap, singing, spoken word, shiny pop synths, double-kick metal",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:36,g:"08. Synthwave & 80s Retrowave",t:"Midnight Highway 80s Outrun",s:"Classic 1980s outrun synthwave instrumental, propulsive 118 BPM punchy LinnDrum kick and massive gated-reverb snare, rolling analog Juno-106 bass arpeggio paired with bright soaring brassy FM synth leads and shimmering chorus pads, purely instrumental synth lead arrangement, glossy neon VHS analog stereo saturation, thrilling neon-lit night-highway cruise building steadily through gated tom fills into a dramatic soaring key-lift synth solo.",e:"vocals, singing, rap, country acoustic, modern trap hi-hats, screaming metal",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:37,g:"08. Synthwave & 80s Retrowave",t:"Dark Horrorsynth Midnight Thriller",s:"Menacing 1980s darksynth horror score, relentless 112 BPM industrial gated tom groove and heavy pulsing analog sub-bass, eerie analog Prophet-5 minor arpeggio layered with gritty distorted electric guitar power chords and distant thunder foley, purely instrumental synth-metal hybrid, dark fog-drenched analog tape warmth, creeping midnight suspense escalating relentlessly through analog risers into a ferocious synth-shredding horror climax.",e:"cheerful pop singing, acoustic folk, smooth jazz, country steel, modern EDM drops",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:38,g:"08. Synthwave & 80s Retrowave",t:"Dreamy VHS Chillwave Nostalgia",s:"Sun-faded nostalgic chillwave, relaxed 98 BPM warm soft-gated electronic snare and round chorus bass guitar, tape-warped dreamy analog synth chords and sparkling bell arpeggios layered with warm VHS hiss foley, airy nostalgic male vocal drenched in lush plate reverb singing distant bittersweet melodies, hazy golden-hour analog saturation, effortless dreamy groove drifting into a warm tape-stop fade.",e:"heavy metal, rap flow, harsh dubstep, country twang, sharp modern club compression",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:39,g:"08. Synthwave & 80s Retrowave",t:"Vocal Synth-Rock 80s Action Anthem",s:"High-energy 1980s retro synth-rock anthem, driving 130 BPM thunderous gated snare and pulsing eighth-note bass, soaring analog synth brass stabs locked with searing hair-metal electric guitar riffs, commanding passionate male rock tenor belting fearless arena hooks with classic delay tails, big gleaming 1986 stadium tape mix, electrifying intro roaring straight into an unstoppable chorus and guitar solo.",e:"trap 808s, mumble rap, lo-fi crackle, folk acoustic, deathcore screams",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:40,g:"08. Synthwave & 80s Retrowave",t:"Cyberpunk Darksynth Bassline",s:"Aggressive cyberpunk darksynth instrumental, stomping 124 BPM heavy industrial kick-snare drive and shredding sawtooth bassline, distorted FM metallic leads weaving through dystopian city rain ambience and sci-fi glitch FX, purely instrumental dark electronic score, ultra-wide razor-sharp digital-analog mix, gritty relentless cyberpunk assault dropping sharply into a sweeping cinematic half-time synth bridge before slamming back hard.",e:"pop singing, country steel, acoustic drums, reggae, soft jazz",sl:"Weirdness: 10% | Style Influence: 75% | Variety: Off"},
+  {id:41,g:"09. Country & Folk",t:"Modern Heartland Country Anthem",s:"Contemporary heartland country-rock, driving 106 BPM crisp acoustic drum kit and warm driving bass guitar, bright strumming dreadnought acoustic guitar layered with chiming Telecaster leads and subtle Hammond B3 organ swells, earnest charismatic male tenor singing relatable small-town storytelling with warm natural grit and stacked chorus harmonies, wide polished studio warmth, intimate acoustic opening lifting into an uplifting anthemic chorus.",e:"trap 808s, screaming metal, EDM supersaws, robotic autotune, dubstep",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:42,g:"09. Country & Folk",t:"Classic Acoustic Country Ballad",s:"Timeless acoustic country ballad, unhurried 76 BPM brushed snare groove and warm upright bass thump, delicate fingerpicked parlor acoustic guitar paired with weeping pedal steel swells and warm fiddle counter-melodies, tender expressive female alto singing heartfelt vulnerable verses with natural cry inflection and silky vibrato, warm vintage tape studio acoustics, quiet porch-lit verse opening into a soaring emotional refrain.",e:"EDM drops, heavy distortion, rap flow, club synths, screaming",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:43,g:"09. Country & Folk",t:"High-Energy Bluegrass Pickin'",s:"Uplifting modern bluegrass jam, brisk 132 BPM flatpicking acoustic gallop, woody upright bass slap and crisp mandolin chop, sparkling five-string banjo rolls trading fast acoustic guitar and fiddle licks, bright tight male tenor lead locked into rich three-part vocal harmonies, dry live wooden studio acoustics with ribbon-mic warmth, breathless nonstop acoustic momentum building to a joyful final chorus.",e:"drum machines, electric bass, synthesizers, autotune, trap hi-hats, heavy metal",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:44,g:"09. Country & Folk",t:"Campfire Indie Folk Singalong",s:"Joyful anthemic indie folk, driving 118 BPM floor-tom stomp, handclaps, and warm upright bass pulse, bright strumming acoustic guitar, joyful mandolin tremolos, and warm brass horn swells, earnest gravelly male lead joined by sweeping gang-vocal harmonies in the chorus, spacious sunlit hall reverb, intimate single-guitar porch opening bursting joyfully into an ecstatic full-band campfire singalong climax and warm fade.",e:"trap 808s, EDM synths, autotune, heavy metal distortion, dark hip-hop",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:45,g:"09. Country & Folk",t:"Desert Highway Folk-Rock",s:"Sun-baked desert folk-rock, steady 88 BPM driving train-beat snare and melodic Fender Precision bass, shimmering 12-string acoustic guitar paired with vintage spring-reverb baritone twang guitar and lonely harmonica fills, smoky laid-back male baritone singing unhurried highway storytelling with warm natural rasp, wide open desert-studio tape warmth, rolling verses lifting into a sweeping minor-key horn-and-guitar climax.",e:"electronic dance, trap hi-hats, pop vocals, glossy synthwave, heavy metal riffs",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:46,g:"10. Cinematic & Orchestral",t:"Epic Dark Hybrid Action Trailer",s:"Blockbuster dark hybrid action trailer score, thunderous 110 BPM war-drum taiko impacts and metallic anvil clangs, urgent frantic staccato cello ostinato rising into colossal low brass braaams and sub-bass risers, purely instrumental orchestral hybrid with epic wordless dark choir swells, massive IMAX concert-hall stereo width, brooding quiet ticking tension escalating into an apocalyptic third-act crescendo.",e:"pop singing, rap vocals, trap hi-hats, country guitar, lo-fi hiss, upbeat funk",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:47,g:"10. Cinematic & Orchestral",t:"Tearjerker Solo Cello & Strings Score",s:"Intimate emotional film score, slow breathing 64 BPM rubato chamber pulse led solely by bowed strings, aching expressive solo cello melody cradled by warm sweeping chamber violins and delicate felt piano arpeggios, purely instrumental orchestral drama, lush warm concert-stage natural acoustics, fragile lonely opening blossoming into an overwhelming heartbreaking full-string swell before resolving on a single lingering note.",e:"drums, vocals, singing, electronic synths, rock guitars, pop beats",sl:"Weirdness: 0% | Style Influence: 75% | Variety: Off"},
+  {id:48,g:"10. Cinematic & Orchestral",t:"Heroic Fantasy Adventure Overture",s:"Sweeping high-fantasy orchestral overture, bold 128 BPM galloping timpani and crisp orchestral snare marches, soaring French horn fanfares intertwined with sparkling harp glissandos and triumphant full violin themes, instrumental symphonic score with majestic wordless choir accents, grand sunlit symphony-hall acoustics, mysterious woodland flute and woodwind opening swelling gradually before erupting into a victorious brass-led heroic main theme.",e:"modern rap, trap 808s, electric guitars, autotune, EDM synths, lo-fi crackle",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:49,g:"10. Cinematic & Orchestral",t:"Taut Nordic Noir Crime Suspense",s:"Chilling Nordic noir thriller score, tense 86 BPM muted pulsing sub-heartbeat and sparse metallic clock-tick percussion, eerie icy bowed glass harmonics, sparse detuned piano notes, and low brooding contrabassoon drones, strictly instrumental suspense score, stark cold cavernous studio space, suffocating quiet psychological dread slowly tightening with bowed bass swells across brooding minimal nocturnal suspense textures.",e:"upbeat pop, singing, major-key triumph, rock drums, country twang, EDM",sl:"Weirdness: 10% | Style Influence: 75% | Variety: Off"},
+  {id:50,g:"10. Cinematic & Orchestral",t:"Ethereal Sci-Fi Space Odyssey",s:"Awe-inspiring ambient sci-fi orchestral score, weightless 72 BPM deep resonant sub-timpani swells, shimmering analog CS-80 brass pads blended with slow majestic cathedral pipe organ and distant high violin harmonics, atmospheric instrumental score with haunting wordless soprano choir wash, infinite cosmic reverb depth, slow breathtaking cosmic harmonic bloom rising gently through shimmering string swells to evoke vast deep-space wonder.",e:"rap, pop singing, acoustic country, rock guitars, distorted bass, fast breakbeats",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:51,g:"11. Punk & Pop-Punk",t:"2000s Skate Pop-Punk Anthem",s:"High-energy 2000s skate pop-punk, blistering 168 BPM tight snappy punk snare and relentless eighth-note picked bassline, bright palm-muted overdriven Gibson Les Paul power chords bursting into wide octaves, youthful nasal energetic male tenor delivering infectious rebellious melodies backed by tight gang-vocal chorus harmonies, crisp punchy California studio rock mix, breathless fast verses exploding into an unforgettable stadium chorus.",e:"trap 808s, slow ballad, smooth jazz, country fiddle, robotic autotune",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:52,g:"11. Punk & Pop-Punk",t:"Emotional Emo Pop-Punk",s:"Heartfelt modern emo pop-punk, urgent 146 BPM driving live acoustic drums and melodic counter-rhythm bass, twinkling clean Midwest-emo guitar arpeggios colliding with thick crunchy distorted chorus guitars, raw strained emotional male vocal singing confessional diary lyrics with cracked high notes and desperate gang shouts, gritty warm modern indie-punk production, delicate guitar intro detonating into an emotional shout-along chorus.",e:"EDM synths, country twang, autotune rap, smooth R&B, lo-fi vinyl crackle",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:53,g:"11. Punk & Pop-Punk",t:"Fast Melodic Skate Punk",s:"Relentless 1990s melodic skate punk, breakneck 186 BPM rapid-fire d-beat snare gallop and intricate fast-picked bass runs, razor-sharp dual-guitar harmonized skate riffs and soaring octave leads, urgent raspy male punk vocal spitting fast political lyrics with tight rhythmic phrasing and crisp vocal harmonies, dry punchy analog skate-park studio mix, nonstop velocity surging straight through a double-time bridge.",e:"slow tempo, pop ballads, trap hi-hats, orchestral strings, synthesizers",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:54,g:"11. Punk & Pop-Punk",t:"Raw Garage Punk Riot",s:"Unfiltered garage punk, scrappy 158 BPM trashy live room drums and fuzz-overloaded bass guitar, raw tube-amp cranked Telecaster power chords drenched in spring reverb and feedback, defiant sneering female punk lead spitting snarling raw hooks with cheeky spoken attitude and shouted backing vocals, gritty lo-fi basement tape saturation, reckless high-voltage energy crashing straight into a chaotic noise outro.",e:"glossy radio pop, autotune, clean acoustic folk, smooth jazz, EDM drops",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:55,g:"11. Punk & Pop-Punk",t:"New-Wave Dance-Punk Revival",s:"Sleek angular dance-punk, infectious 132 BPM tight four-on-the-floor disco-punk drum beat and funky gritty synth-bass groove, jagged staccato post-punk electric guitar riffs paired with analog cowbell and gritty Juno stabs, charismatic urgent male vocal delivering clipped rhythmic verses and huge anthemic shouted hooks, punchy dry Brooklyn indie-club mix, tight hypnotic groove erupting into an ecstatic dancefloor chorus.",e:"country steel, heavy metal double-kick, slow acoustic ballad, trap 808s",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:56,g:"12. Drum & Bass & Liquid DnB",t:"Soulful Sunset Liquid DnB",s:"Uplifting soulful liquid drum and bass, flowing 174 BPM crisp Amen-inspired breakbeat and warm gliding sub-bass sine, lush Rhodes jazz chords paired with shimmering atmospheric pads and subtle acoustic guitar harmonics, silky breathy female mezzo-soprano singing heartfelt soaring melodies with smooth delay tails, pristine wide modern studio clarity, airy floating intro dropping effortlessly into liquid breakbeat momentum.",e:"aggressive neurofunk screech, screaming metal, country twang, slow trap beat, lo-fi crackle",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:57,g:"12. Drum & Bass & Liquid DnB",t:"Heavy Neurofunk Bass Assault",s:"Dark surgical neurofunk drum and bass, blistering 174 BPM razor-tight punchy snare and rapid-fire breakbeat drive, snarling modulated FM Reese basslines twisting through metallic sci-fi risers and sub-bass shockwaves, purely instrumental futuristic club arrangement with sparse robotic glitch textures, hyper-detailed modern master, tense futuristic cyberpunk intro with atmospheric glitch risers detonating fiercely into a relentless morphing bassline drop.",e:"pop singing, acoustic guitar, country steel, soft jazz, cheerful EDM",sl:"Weirdness: 10% | Style Influence: 75% | Variety: Off"},
+  {id:58,g:"12. Drum & Bass & Liquid DnB",t:"UK Jungle Amen Break Revival",s:"Classic 90s UK jungle dubwise, hectic 170 BPM chopped pitched-up Amen and Think breakbeats anchored by heavyweight reggae-inspired 808 sub-bass drops, warm dub-echoed synth stabs and vinyl siren FX, commanding ragga-influenced male MC delivering rhythmic dubplate chants with vintage spring delay, warm raw analog sampler grit, nostalgic 90s pirate-radio dubplate intro with tape rewind FX exploding into pure chopped-break dancefloor euphoria.",e:"modern radio pop, acoustic folk, metal guitars, autotune ballads, sluggish tempo",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:59,g:"12. Drum & Bass & Liquid DnB",t:"Dancefloor Melodic DnB Anthem",s:"High-impact dancefloor drum and bass, soaring 174 BPM massive layered snare and sub-heavy rolling bassline, bright euphoric supersaw chord leads and crisp staccato piano hooks, powerful emotive male tenor belting anthemic hooks with tight vocal doubling, gleaming stadium-ready electronic master, breathless melodic build rising steadily through a filtered snare roll into an explosive mainstage festival DnB drop.",e:"country fiddle, lo-fi hiss, slow ballad, aggressive metal screams, dry acoustic",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:60,g:"12. Drum & Bass & Liquid DnB",t:"Deep Minimal Autonomic DnB",s:"Hypnotic minimal deep drum and bass, spacious 170 BPM crisp rimshot half-step percussion and deep cavernous sub-bass pressure, eerie granular synth drones and subtle dub-techno chord echoes with faint rain foley, strictly instrumental atmospheric club mix, wide cavernous dark club acoustics, meditative subterranean tension rolling smoothly across deep hypnotic sub-bass shifts, crisp half-step percussion, and subtle dub echoes.",e:"loud screaming, pop singing, cheesy supersaws, acoustic guitars, heavy rock drums",sl:"Weirdness: 10% | Style Influence: 75% | Variety: Off"},
+  {id:61,g:"13. Acoustic Singer-Songwriter",t:"Intimate Cedar Acoustic Ballad",s:"Intimate acoustic singer-songwriter ballad, delicate 68 BPM unhurried fingerpicked cedar acoustic guitar pulse, warm close-mic felt piano chords and soft swelling cello sustain with subtle wooden floor creak foley, fragile ultra-close male tenor whisper with audible breath intakes and gentle falsetto vulnerability, dry intimate wooden cabin acoustics, quiet tender progression blooming softly with wordless cello-backed humming to a gentle close.",e:"drums, heavy bass, electric guitars, synthesizers, autotune, stadium reverb, shouting",sl:"Weirdness: 0% | Style Influence: 75% | Variety: Off"},
+  {id:62,g:"13. Acoustic Singer-Songwriter",t:"Solo Baritone Fingerpicked Confession",s:"Stark minimalist solo acoustic folk, unhurried 70 BPM rubato fingerpicked mahogany acoustic guitar with natural fret-slide and room noise foley, warm organic acoustic-only arrangement, weathered honest male baritone singing unvarnished storytelling right up against a vintage condenser mic, raw dry living-room intimacy, steady aching emotional arc holding stillness through every quiet confession until a final lingering chord.",e:"drums, electric instruments, synths, autotune, choir, reverb wash, pop polish",sl:"Weirdness: 0% | Style Influence: 75% | Variety: Off"},
+  {id:63,g:"13. Acoustic Singer-Songwriter",t:"Coffeehouse Acoustic Soul",s:"Warm coffeehouse acoustic soul, gentle 84 BPM palm-slap acoustic guitar percussion groove and soft cajon pulse, warm jazz-inflected acoustic guitar chords paired with smooth Rhodes fills, rich soulful female alto singing effortless silky runs and warm intimate conversational phrasing, cozy close-mic studio room acoustics, relaxed intimate acoustic groove lifting smoothly with warm fingerpicked fills into a heartfelt stacked harmonized chorus.",e:"heavy distortion, trap 808s, screaming metal, EDM synths, harsh club compression",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:64,g:"13. Acoustic Singer-Songwriter",t:"Nordic Melancholy Chamber Folk",s:"Haunting Nordic chamber folk, slow 74 BPM brushed frame-drum pulse and deep bowed contrabass, crystalline nylon-string guitar arpeggios intertwined with mournful viola and distant icy shimmer pads, pure airy female soprano singing effortless crystalline phrasing with delicate vibrato, vast cold cathedral acoustic ambience, sparse quiet wintry verses swelling steadily with bowed viola harmonies into a breathtaking polyphonic chamber string crescendo.",e:"electronic dance, rock drums, rap vocals, autotune, country twang, bright pop",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:65,g:"13. Acoustic Singer-Songwriter",t:"Laurel Canyon 70s Folk Harmony",s:"Sun-warmed 1970s Laurel Canyon folk-rock, gentle 96 BPM brushed snare groove and warm melodic bass, shimmering 12-string acoustic guitar paired with airy Wurlitzer chords and subtle pedal steel coloration, crystalline female alto leading rich tight two-part sunlit vocal harmonies, warm analog tape console intimacy, breezy wistful sunlit verses opening effortlessly with jangly twelve-string warmth into a golden nostalgic harmony chorus.",e:"modern trap, EDM drops, heavy distortion, robotic autotune, dark industrial",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:66,g:"14. Jazz & Neo-Soul",t:"Rainy Midnight Jazz Quartet",s:"Moody late-night modal jazz quartet instrumental, unhurried 76 BPM delicate brushed ride cymbal and deep woody upright bass walk, lyrical warm acoustic grand piano voicings intertwined with breathy muted trumpet phrases over soft distant rain foley, purely instrumental classic jazz ensemble, intimate smoky 1950s Blue Note room acoustics with ribbon-mic warmth, contemplative interplay unfolding naturally.",e:"vocals, singing, rap, synthesizers, rock distortion, EDM kick, loud compression",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:67,g:"14. Jazz & Neo-Soul",t:"Sultry Jazz Lounge Torch Vocal",s:"Intimate late-night vocal jazz standard, slow 68 BPM subtle brushed snare sway and rich upright bass pulse, lush velvety grand piano jazz chords and tender warm tenor saxophone counter-melodies, smoky velvety female contralto singing intimate behind-the-beat phrasing with whisper-close breathiness and silky vibrato, warm intimate jazz-club acoustics, quiet candlelit confession gently warming through a brief sax solo.",e:"drum machines, autotune, electric rock guitars, trap hi-hats, EDM synths, shouting",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:68,g:"14. Jazz & Neo-Soul",t:"Energetic Brass Nu-Jazz Fusion",s:"Sleek modern London nu-jazz fusion instrumental, kinetic 122 BPM intricate tight acoustic breakbeat drums and rubbery slap-fingered electric bass, blistering Rhodes solos trading phrases with punchy horn stabs and soaring saxophone lines, purely instrumental fusion showcase, crisp high-definition modern live-studio clarity, explosive infectious jazz-funk groove showcasing virtuosic solo brass stabs, rapid drum fills, and electric keys interplay.",e:"singing, rap, heavy metal, country twang, autotune, slow ballad",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:69,g:"14. Jazz & Neo-Soul",t:"Bossa Nova Sunset Acoustic Guitar",s:"Warm vintage Rio bossa nova, gentle 114 BPM classic brushed rim-click syncopation and soft warm bass pulse, intricate warm nylon-string classical guitar jazz voicings paired with airy flute and mellow Fender Rhodes fills, soft featherlight female vocal singing effortless intimate whisper-melody with gentle sway, sun-kissed 1960s analog tape warmth, breezy timeless elegance fading on a soft guitar chord.",e:"heavy drums, rock distortion, trap 808s, EDM synths, aggressive shouting, autotune",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:70,g:"14. Jazz & Neo-Soul",t:"Cosmic Spiritual Saxophone Jazz",s:"Expansive spiritual modal jazz instrumental, rolling 98 BPM tumbling polyrhythmic acoustic drums and hypnotic bowed-and-plucked double bass, sweeping harp arpeggios, modal grand piano vamps, and soaring passionate tenor saxophone cries, strictly instrumental acoustic jazz ensemble, wide resonant acoustic hall warmth, meditative polyrhythmic acoustic buildup ascending steadily with swirling harp runs to a transcendent screaming saxophone climax.",e:"pop singing, electronic beats, autotune, country guitar, metal distortion, trap",sl:"Weirdness: 15% | Style Influence: 70% | Variety: Off"},
+  {id:71,g:"15. Heavy Metal & Hard Rock",t:"70s Analog Arena Riff Rock",s:"Classic 1970s arena hard rock, swaggering 116 BPM thunderous room drums and growling Rickenbacker bass, crunchy Marshall-driven dual Gibson Les Paul riffs and swirling Hammond organ pads, soaring gritty male rock tenor singing with raw bluesy belt and natural room projection, warm 2-inch analog tape live-room reverb, swaggering riff-driven verses detonating into a fist-pumping stadium chorus.",e:"trap 808s, autotune, EDM synths, deathcore screams, lo-fi crackle",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:72,g:"15. Heavy Metal & Hard Rock",t:"80s Bay Area Thrash Speed Metal",s:"Relentless 1980s thrash metal assault, blistering 192 BPM razor-tight double-kick gallop and cracking live snare, blazing palm-muted downpicked Marshall JCM800 guitar riffs and lightning-fast shred solos, fierce aggressive male thrash vocal barking rhythmic defiant hooks with raw grit, dry punchy analog 1986 metal studio mix, nonstop breakneck riff fury colliding into a mosh-pit half-time stomp bridge.",e:"autotune pop, EDM synths, acoustic folk, smooth jazz, slow country",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:73,g:"15. Heavy Metal & Hard Rock",t:"Epic Symphonic Power Metal",s:"Triumphant European symphonic power metal, galloping 166 BPM thunderous double-bass drums and soaring melodic bass runs, dazzling twin-guitar neoclassical harmonies intertwined with grand orchestral brass and pipe organ flourishes, soaring operatic male tenor hitting high heroic sustained notes with rich choir backing, massive wide stadium-fantasy metal mix, rapid heroic verses exploding into a triumphant singalong chorus.",e:"rap flow, trap 808s, lo-fi crackle, dry bedroom acoustic, country twang",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:74,g:"15. Heavy Metal & Hard Rock",t:"Desert Stoner Fuzz Rock",s:"Heavy desert stoner rock, hypnotic 94 BPM cavernous slow-groove drums and monolithic fuzz-drenched bass, sun-baked tube-saturated baritone guitar riffs soaked in subtle analog phaser, smooth soulful male rock tenor gliding calmly over the wall of fuzz with warm vibrato, thick dusty analog desert-studio saturation, hypnotic rolling riff opening into a soaring psychedelic guitar solo jam.",e:"pop dance, trap hi-hats, clean acoustic country, harsh screaming, digital EDM",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:75,g:"15. Heavy Metal & Hard Rock",t:"Modern Progressive Djent Groove",s:"Technical progressive instrumental metal, complex 128 BPM odd-meter polyrhythmic drums and ultra-tight clanky fanned-fret bass, razor-sharp gated eight-string guitar stabs weaving with atmospheric glassy clean ambient leads and lush synth swells, purely instrumental virtuoso metal production, surgically tight modern studio mix, labyrinthine odd-meter heavy grooves unfolding dynamically through clean ambient swells into a soaring melodic lead guitar climax.",e:"singing, screaming, country banjo, lo-fi crackle, cheesy pop synths",sl:"Weirdness: 10% | Style Influence: 75% | Variety: Off"},
+  {id:76,g:"16. UK Grime & Drill",t:"East London Eski 140 BPM",s:"Classic East London UK grime, relentless 140 BPM skippy two-step drum pattern, razor-sharp square-wave sub-bassline and crisp metallic claps, icy minimalist 8-bar eski synth stabs layered with underground pirate radio static foley, rapid-fire British male MC delivering double-time multisyllabic bars with raw breathless energy, dry upfront vocal booth presence, stark tension dropping into a sub-heavy wheel-up instrumental switch.",e:"American trap singing, autotune melodies, acoustic guitar, country twang, soft R&B, smooth jazz",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:77,g:"16. UK Grime & Drill",t:"South London Cold Concrete Drill",s:"Dark UK road rap and cold drill, menacing 142 BPM sliding 808 sub-bass and syncopated skittering hi-hats, haunting minor-key detuned piano loop and distant eerie choir pad with wet pavement rain foley, calm ice-cold South London baritone MC spitting measured deadpan bars with surgical pocket control, dry clinical studio clarity, sparse eerie intro slamming into relentless heavy sliding bass drops.",e:"melodic pop chorus, bright brass, country instruments, screaming metal, cheerful upbeat EDM",sl:"Weirdness: 0% | Style Influence: 70% | Variety: Off"},
+  {id:78,g:"16. UK Grime & Drill",t:"Orchestral UK Grime Strings",s:"Cinematic orchestral UK grime, driving 140 BPM heavyweight breakbeat and sub-808 impact, tense staccato violin ostinato and aggressive brass stabs with subtle vinyl crackle, urgent ferocious British MC spitting rapid-fire rhythmic flows with authoritative projection and crisp diction, wide dramatic concert-hall strings contrasted with dry upfront vocal punch, explosive drop switching between strings and pure sub-bass.",e:"pop singing, country steel guitar, smooth lounge jazz, autotune melodies, tropical house",sl:"Weirdness: 10% | Style Influence: 75% | Variety: Off"},
+  {id:79,g:"16. UK Grime & Drill",t:"UK Garage 2-Step MC Bounce",s:"Upbeat London UK garage 2-step, infectious 132 BPM shuffled skippy snare-and-rim percussion and warm bouncy organ-bassline, soulful chopped Rhodes chords paired with classic M1 organ bass stabs, charismatic smooth UK male MC trading rhythmic tongue-twisting bars with soulful R&B vocal hooks, crisp warm club sound-system clarity, energetic dancefloor groove lifting into a hype MC drop.",e:"metal guitars, country banjo, slow ambient drone, deathcore screams, harsh noise",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:80,g:"16. UK Grime & Drill",t:"Late-Night Pirate Radio Freestyle",s:"Raw underground UK grime dubplate, skippy 138 BPM garage-inflected percussion and gritty analog sub-sine, dark modulated FM synth arpeggio and dusty tape hiss foley, hungry UK MC riding the pocket effortlessly with breathy mic-check adlibs and tight rhythm switches, raw unpolished bedroom-studio analog warmth, continuous high-tension groove stripped back to bass and vocals on the final eight bars.",e:"glossy pop production, acoustic folk, melodic singing, country twang, stadium rock drums",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:81,g:"17. Funk & Disco",t:"70s Slap-Bass P-Funk Groove",s:"Heavy 1970s psychedelic P-Funk groove, infectious 108 BPM tight punchy acoustic funk drums and rubbery thumb-slapped Mu-Tron envelope bassline, stinging rhythm chicken-scratch guitar chops locked with swirling clavinet riffs and punchy horn section blasts, charismatic gravelly male funk vocalist delivering rhythmic call-and-response chants and stacked soulful falsetto hooks, warm analog 1970s console punch, nonstop groove riding into an extended horn-and-synth jam.",e:"trap 808s, heavy metal screams, slow sad ballad, autotune, country steel",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:82,g:"17. Funk & Disco",t:"French Touch Filtered Nu-Disco",s:"Glossy Parisian French Touch nu-disco, euphoric 122 BPM pumping sidechained four-on-the-floor kick and crisp disco clap, lush filtered string samples paired with funky slap bass, Nile-style clean Stratocaster rhythm chords, and warm vocoder accents, silky airy female disco vocal delivering uplifting hypnotic chorus hooks, gleaming analog-compressed dancefloor master, sweeping low-pass filter intro bursting into a sparkling nu-disco drop.",e:"screaming metal, lo-fi mud, country banjo, dark drill, acoustic folk",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:83,g:"17. Funk & Disco",t:"Classic 70s Strings & Brass Disco",s:"Lavish 1977 Philadelphia disco anthem, driving 120 BPM open-hi-hat four-on-the-floor drum groove and octaved groovy bassline, soaring sweeping live string runs trading lines with bright brass stabs, shimmering vibraphone, and clean muted rhythm guitar, powerhouse soulful female diva belting joyful soaring melodies with gospel-drenched harmonies, lush warm classic tape studio depth, dramatic orchestral intro launching straight into dancefloor euphoria.",e:"trap hi-hats, heavy metal distortion, monotone rap, lo-fi crackle, country twang",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:84,g:"17. Funk & Disco",t:"80s Electro-Funk Boogie",s:"Crisp 1980s Minneapolis electro-funk boogie, snapping 116 BPM LinnDrum electronic clap-snare and punchy Minimoog slap-synth bassline, glassy DX7 electric piano chords layered with tight rhythmic synth-brass hits and vocoder harmonies, charismatic playful male tenor blending funky spoken attitude with high falsetto hooks, gleaming crisp 1983 analog-digital studio punch, tight infectious synth groove popping cleanly into a bright hook.",e:"acoustic folk, death metal, slow ambient drone, country fiddle, orchestral march",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:85,g:"17. Funk & Disco",t:"Brass-Heavy New Orleans Funk",s:"Raw greasy New Orleans brass-band funk, syncopated 102 BPM second-line snare parade pocket and deep rumbling sousaphone bassline, crackling gritty Hammond B3 organ comps, funky clean rhythm guitar, and explosive trombone-and-trumpet horn riffs, raspy joyful male soul-funk shouter leading energetic call-and-response street-party vocals, warm lively analog room ambience, unstoppable street groove peaking in an improvised horn shout chorus.",e:"EDM supersaws, robotic autotune, dark trap, metal double-kick, ambient pads",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:86,g:"18. Reggae & Dub",t:"70s Kingston Roots One-Drop",s:"Authentic 1970s Jamaican roots reggae, laid-back 74 BPM classic one-drop rimshot drum pocket and massive warm round bassline, crisp off-beat electric guitar skank locked with bubbling Hammond organ and subtle nyabinghi hand drums, soulful sincere male tenor singing conscious uplifting melodies with warm natural vibrato and tight three-part harmonies, warm vintage Kingston analog tape studio ambience, steady meditative groove.",e:"EDM drops, trap hi-hats, heavy metal distortion, country twang, robotic autotune",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:87,g:"18. Reggae & Dub",t:"Heavy Analog Tape Dub Instrumental",s:"Deep cavernous 70s analog dub instrumental, hypnotic 72 BPM heavyweight one-drop drums and earthquake-deep sub-bass, sparse guitar skanks and melodica phrases blasted through lush spring reverb tanks and oscillating tape-delay feedback loops, purely instrumental sound-system mix, smoky analog console saturation with dramatic sudden drum-and-bass dropouts, psychedelic dubwise sound-system journey echoing deep into warm tape-delayed spring reverb tails.",e:"lead pop singing, rap verses, shiny EDM synths, metal guitars, acoustic country",sl:"Weirdness: 15% | Style Influence: 75% | Variety: Off"},
+  {id:88,g:"18. Reggae & Dub",t:"Sunny Lovers Rock Soul Ballad",s:"Romantic vintage Lovers Rock reggae, silky 78 BPM gentle brushed one-drop groove and warm melodic bass guitar, lush warm electric piano chords paired with sweet clean skank guitar and smooth tenor saxophone fills, tender velvety female soprano singing sweet soulful romantic phrasing with delicate vibrato, warm 1980s London analog studio glow, intimate swaying romance opening into a lush horn-kissed chorus.",e:"aggressive shouting, trap 808s, heavy rock distortion, screaming, harsh electronic noise",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:89,g:"18. Reggae & Dub",t:"Upbeat Ska & Two-Tone Revival",s:"Energetic British Two-Tone ska revival, brisk 152 BPM driving upbeat snare and walking punk-infused bassline, snappy crisp off-beat Telecaster guitar skank paired with infectious punchy brass section riffs and bouncy Vox organ, charismatic cheeky male lead vocal spitting rapid upbeat street melodies backed by raucous gang-shout choruses, raw lively club-room acoustics, nonstop kinetic dancefloor energy.",e:"slow ballad, trap hi-hats, dark ambient, death metal, autotune",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:90,g:"18. Reggae & Dub",t:"Modern Dub-Steppers Sound System",s:"Heavyweight UK steppers dub, driving 138 BPM four-to-the-floor kick pulse and chest-rattling sub-bass pressure, sharp delayed synth chord stabs, crisp off-beat skanks, and echoing brass horn blasts, commanding conscious male vocalist delivering steady hypnotic chant hooks soaked in vintage tape echo, massive outdoor sound-system sub-bass clarity with crisp analog delay tails, driving relentless meditative steppers momentum from start to finish.",e:"country guitar, acoustic folk, shiny pop vocals, metal riffs, lo-fi wobble",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:91,g:"19. Ambient & Downtempo",t:"Cosmic Deep-Space Ambient Drift",s:"Expansive cosmic space ambient instrumental, weightless 62 BPM slow evolving harmonic drift led by lush synth swells, warm analog Juno and Moog pad layers intertwined with crystalline granular bell shimmer and deep sub-harmonic earth drones, purely instrumental meditative soundscape, infinite cathedral stereo reverb depth, serene timeless ambient bloom drifting effortlessly across slow shifting pastel synth chord washes and distant shimmering harmonics.",e:"drums, percussion, vocals, singing, rap, rock guitars, aggressive bass",sl:"Weirdness: 15% | Style Influence: 75% | Variety: Off"},
+  {id:92,g:"19. Ambient & Downtempo",t:"90s Bristol Trip-Hop Downtempo",s:"Moody 1990s Bristol trip-hop downtempo, smoky 82 BPM dusty swung breakbeat snare and deep warm dub sub-bassline, eerie melancholic electric piano chords paired with mournful cello phrases, turntable vinyl crackle, and subtle clean tremolo guitar, detached smoky breathy female alto delivering understated hypnotic nocturnal verses, warm dark analog tape depth with dusty room ambience, brooding slow-burn cinematic groove fading into lonely vinyl crackle.",e:"upbeat EDM, bright pop, screaming metal, country twang, fast tempo",sl:"Weirdness: 10% | Style Influence: 70% | Variety: Off"},
+  {id:93,g:"19. Ambient & Downtempo",t:"Meditative Felt Piano & Rain Ambient",s:"Minimalist peaceful ambient instrumental, gentle 66 BPM unhurried felt piano resonance surrounded by soft steady window rain foley, delicate muted upright hammer felts layered with subtle warm cello harmonics and airy tape-loop pad sustain, purely instrumental relaxation soundscape, intimate close-mic room warmth, tranquil minimalist piano motifs and soft warm rain textures breathing gently forward into deep peaceful nighttime silence.",e:"drums, vocals, singing, distorted guitars, electronic club beats, harsh treble",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"},
+  {id:94,g:"19. Ambient & Downtempo",t:"Sunlit Balearic Chillout Downtempo",s:"Sun-drenched Ibiza Balearic downtempo, relaxed 96 BPM soft brushed electronic percussion and warm melodic fretless bassline, shimmering Spanish nylon-string guitar arpeggios paired with airy flute motifs, warm Rhodes swells, and gentle surf foley, airy dreamy wordless female vocalise drifting gently in the background, lush wide sunset-terrace analog stereo warmth, effortless coastal downtempo groove drifting smoothly over gentle ocean waves.",e:"heavy distortion, screaming, fast drum and bass, dark trap, harsh club compression",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:95,g:"19. Ambient & Downtempo",t:"Dark Cyberpunk Rain Downtempo",s:"Dystopian cyberpunk ambient downtempo, brooding 78 BPM sparse distant industrial sub-impacts and slow glitch ticks, colossal Blade-style CS-80 analog brass pads layered with cold metallic shimmer and rain-drenched city street ambience foley, strictly instrumental cinematic electronic atmosphere, cavernous dark IMAX stereo width, ominous slow-moving dystopian tension blooming steadily across deep synthetic horizons and rain-soaked nocturnal city soundscapes.",e:"pop singing, acoustic country, bright upbeat jazz, fast breakbeats, metal screams",sl:"Weirdness: 15% | Style Influence: 70% | Variety: Off"},
+  {id:96,g:"20. Blues Rock & Electric Blues",t:"Smoky Chicago Electric Slow Blues",s:"Classic 1960s Chicago slow electric blues, brooding 60 BPM 12/8 swung brushed snare and deep walking upright bass, stinging tube-driven Gibson ES-335 lead guitar bends trading licks with smoky Wurlitzer piano and wailing blues harmonica, commanding raspy male blues powerhouse singing desperate emotional phrasing with natural grit, warm vintage live-room plate reverb, simmering tension exploding in an aching guitar solo.",e:"EDM synths, autotune, rap flow, pop gloss, double-kick metal, lo-fi hiss",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:97,g:"20. Blues Rock & Electric Blues",t:"Gritty Texas Shuffle Blues-Rock",s:"Swaggering Texas electric blues-rock shuffle, driving 126 BPM snappy snare shuffle and thumping electric bass drive, roaring cranked Fender Stratocaster tube overdrive licks and rollicking honky-tonk piano boogie, gritty gravelly male baritone singing swaggering roadhouse blues with confident grit, raw live roadhouse room energy with crisp snare slap, unstoppable shuffle driving into a blazing guitar solo.",e:"synthesizers, trap 808s, autotune, orchestral strings, smooth jazz, soft pop",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:98,g:"20. Blues Rock & Electric Blues",t:"Brass-Backed Modern Soul-Blues",s:"Rich modern Memphis soul-blues, slow burning 76 BPM tight live groove drums and warm deep bass guitar, expressive clean-to-gritty blues guitar swells backed by lush warm horn section stabs and Hammond B3 swells, powerhouse soulful female alto belting raw heartbroken grit with soaring gospel cry vibrato, rich warm studio analog depth, simmering soulful verses erupting into a towering brass-and-vocal climax.",e:"EDM drops, trap hi-hats, robotic autotune, metal screams, lo-fi crackle",sl:"Weirdness: 5% | Style Influence: 70% | Variety: Off"},
+  {id:99,g:"20. Blues Rock & Electric Blues",t:"Haunted Hill-Country Garage Blues",s:"Hypnotic hill-country electric blues-rock, trance-like 104 BPM heavy raw stomp-kick and snapping dry snare groove, raw fuzzy overdriven one-chord electric guitar riff with droning open strings and tambourine rattle, raw unpolished male vocal chanting primal hypnotic blues lines with fierce rhythmic urgency, gritty garage-analog saturation, relentless hypnotic cyclical groove locking tightly into raw fuzzy guitar riffs while building fierce ecstatic roadhouse intensity.",e:"polished pop, clean jazz, synths, autotune, cinematic strings, Broadway vocals",sl:"Weirdness: 10% | Style Influence: 75% | Variety: Off"},
+  {id:100,g:"20. Blues Rock & Electric Blues",t:"Porch-Step Delta Resonator Blues",s:"Raw Mississippi Delta acoustic blues, unhurried 72 BPM boot-stomp foot-tap percussion pulse, gritty fingerpicked metal resonator guitar with weeping bottleneck glass-slide phrases and porch wood creak foley, weathered gravel-soaked male baritone singing raw soulful blues storytelling with aching microtonal bends, dry mono-leaning vintage porch condenser intimacy with warm wood resonance, timeless haunted acoustic blues lament fading into quiet night air.",e:"modern drums, synthesizers, autotune, pop gloss, heavy metal, trap hi-hats",sl:"Weirdness: 5% | Style Influence: 75% | Variety: Off"}
+];
+
+const PLUGINS = [
+  {id:1,cat:'mix',catLabel:'Mix Utility',title:'1. Vocal Air & Stereo Widener',prompt:'Create a mastering-grade Mid/Side vocal air exciter and stereo widener. Apply a silky 10 kHz harmonic air shelf and subtle upper-mid presence lift strictly to the vocal center while gently widening frequencies above 1.2 kHz using phase-coherent Haas micro-delay. Keep everything below 300 Hz strictly mono and add a soft de-esser ceiling at 6.5 kHz to prevent sibilance harshness. Include knobs for Air Boost, Presence, Stereo Width, De-Ess, and Output Trim.',stems:'Lead Vocals, Backing Harmonies, Acoustic Guitar Doubles',sweet:'Air Boost: 35% | Presence: 20% | Stereo Width: 40% | De-Ess: 50%',tweak:'Push Stereo Width to 75% on stacked chorus backing vocals while keeping the lead vocal at 15% for instant depth contrast.'},
+  {id:2,cat:'mix',catLabel:'Mix Utility',title:'2. Punch Bus & Drum Transient Smasher',prompt:'Build an aggressive parallel drum bus compressor and transient shaper inspired by classic British FET limiting. Add a fast-attack snap enhancer to bring out kick beater and snare crack, followed by a warm parallel saturation compressor with a 100 Hz sidechain high-pass filter so sub-bass stays tight and un-squashed. Include knobs for Transient Punch, Crush Ratio, Analog Drive, Sidechain HPF, and Parallel Blend.',stems:'Full Drum Bus, Kick & Snare Sub-Mix, Acoustic Stomp Percussion',sweet:'Transient Punch: 45% | Crush Ratio: 4:1 | Analog Drive: 25% | Parallel Blend: 35%',tweak:'Crank Crush Ratio to 10:1 and Parallel Blend to 60% during heavy rock or metalcore breakdowns.'},
+  {id:3,cat:'mix',catLabel:'Mix Utility',title:'3. Analog Console & 2-Inch Tape Glue',prompt:'Design a warm vintage 2-inch analog tape machine and British console channel saturator for gluing Suno stems together. Model gentle odd-order transformer harmonics, subtle low-end head-bump resonance around 65 Hz, and natural smooth high-frequency roll-off above 16 kHz to tame brittle AI digital sheen. Include knobs for Tape Drive, Bias Warmth, Console Crosstalk, Head Bump, and Dry/Wet Mix.',stems:'Master Bus, Full-Mix Warmth Pass, Acoustic & Live Band Stems',sweet:'Tape Drive: 30% | Bias Warmth: 45% | Head Bump: 20% | Dry/Wet Mix: 80%',tweak:'Use on harsh AI-generated synths at 55% Tape Drive to immediately round off brittle upper harmonics.'},
+  {id:4,cat:'mix',catLabel:'Mix Utility',title:'4. Tonal De-Harsh & Mud Sculptor',prompt:'Create a surgical dynamic resonance suppressor and tonal balance EQ tuned for AI-generated audio stems. Dynamically tame boxy low-mid buildup between 220 Hz and 420 Hz and smooth piercing digital resonances between 2.8 kHz and 5.5 kHz only when they spike, leaving clean transients untouched. Include knobs for Mud Cut, Harshness Tame, Focus Tilt, Speed, and Dry/Wet Mix.',stems:'Suno Vocals, Distorted Guitars, Full Mix Bus',sweet:'Mud Cut: 35% | Harshness Tame: 45% | Focus Tilt: 0% | Dry/Wet Mix: 100%',tweak:'Pair right before Vocal Air & Stereo Widener so only clean, de-harshed frequencies get lifted.'},
+  {id:5,cat:'time',catLabel:'Time & Mod',title:'5. Lush Vocal Doubler & Micro-Pitch Chorus',prompt:'Build a lush studio micro-pitch vocal doubler and analog BBD chorus designed to thicken thin center vocals without washing out lyric clarity. Detune left and right voices subtly by +/- 9 cents with slight randomized timing drift (12 to 24 ms) and a 250 Hz high-pass filter on the wet signal so low frequencies never phase. Include knobs for Detune Cents, Stereo Spread, Drift Rate, Tone Warmth, and Wet Mix.',stems:'Pop/Synth-Pop Choruses, Alt-R&B Hooks, Backing Stacks',sweet:'Detune Cents: 9 | Stereo Spread: 75% | Drift Rate: 25% | Wet Mix: 28%',tweak:'Automate Wet Mix from 0% in verses up to 45% on the chorus downbeat for effortless hook lift.'},
+  {id:6,cat:'time',catLabel:'Time & Mod',title:'6. Rhythmic Trance Gate & Sidechain Pump',prompt:'Create a tempo-synced 16-step rhythmic trance gate and ducking sidechain pump processor. Slice sustained synth pads or vocal chords into crisp rhythmic pulses synced to 1/8th or 1/16th notes with smooth click-free attack/release envelopes and optional alternating stereo pan bounces. Include knobs for Pattern Rate, Gate Depth, Envelope Smoothness, Stereo Bounce, and Wet Mix.',stems:'Synth Pads, Choir Swells, Held Vocal Stems, EDM Builds',sweet:'Pattern Rate: 1/16 | Gate Depth: 70% | Smoothness: 30% | Wet Mix: 65%',tweak:'Place on a long held guitar chord or string pad in a trap/DnB bridge to turn static texture into kinetic rhythm.'},
+  {id:7,cat:'time',catLabel:'Time & Mod',title:'7. Vintage EMT Plate & Slapback Chamber',prompt:'Design a classic 1960s steel plate reverb combined with an optional pre-reverb analog tape slapback delay. Produce dense, smooth, metallic-yet-warm decay tails with an adjustable pre-delay gap so dry vocals sit forward in the mix, plus a built-in 180 Hz to 7 kHz bandpass filter inside the reverb tank. Include knobs for Decay Time, Pre-Delay, Slapback Amount, Tank Damping, and Wet Mix.',stems:'Indie Rock Vocals, Snare Drums, Clean Electric Guitar, Soul Ballads',sweet:'Decay Time: 1.8s | Pre-Delay: 35ms | Slapback Amount: 20% | Wet Mix: 22%',tweak:'Turn Decay Time down to 0.6s and boost Slapback Amount to 50% for classic 1950s rockabilly and surf vocal slap.'},
+  {id:8,cat:'time',catLabel:'Time & Mod',title:'8. Dub Tape Echo & Ping-Pong Throw',prompt:'Create a gritty Space Echo-inspired multi-head analog tape delay with tempo-synced ping-pong stereo throws and spring-colored feedback saturation. Roll off highs and lows on each repeating echo so delays sink naturally behind the vocal, and add subtle tape flutter modulation on long feedback tails. Include knobs for Delay Sync, Feedback, Stereo Ping-Pong, Tape Dirt, and Wet Mix.',stems:'Reggae/Dub Skanks, Grime Adlibs, Rap End-of-Line Throws, Synth Leads',sweet:'Delay Sync: 1/4 Dotted | Feedback: 40% | Ping-Pong: 80% | Tape Dirt: 45% | Wet Mix: 25%',tweak:'Automate Wet Mix only onto the last word of a rap bar to create clean producer delay throws without muddying verses.'},
+  {id:9,cat:'fx',catLabel:'Experimental FX',title:'9. Lo-Fi Cassette & Vinyl Warper',prompt:'Build an authentic worn cassette deck and dusty vinyl character processor. Combine subtle pitch wow-and-flutter instability, gentle 12-bit sample-rate crunch, warm midrange tape compression, and adjustable organic vinyl crackle and mechanical hiss generators with a warm steep low-pass tone filter. Include knobs for Wow & Flutter, Bit Grit, Tone Cutoff, Crackle Level, and Dry/Wet Mix.',stems:'Chillhop Rhodes/Pianos, Song Intros, Acoustic Guitar Bridges, Memphis Phonk',sweet:'Wow & Flutter: 30% | Bit Grit: 15% | Tone Cutoff: 6.5 kHz | Crackle Level: 20% | Dry/Wet: 100%',tweak:'Run an intro 4-bar full mix through this plugin at 100% Wet, then bypass it sharply on the chorus drop for instant cinematic impact.'},
+  {id:10,cat:'fx',catLabel:'Experimental FX',title:'10. Glitch Stutter & Granular Slicer',prompt:'Create a tempo-locked micro-stutter glitch buffer and granular pitch-reverse slicer for hyperpop, neurofunk, and trap transitions. Capture short rhythmic audio slices (1/16th to 1/64th note) and apply randomized reverse flips, octave-up shimmer grains, and stereo stutter sweeps without losing bar alignment. Include knobs for Slice Density, Reverse Chance, Pitch Grain, Scatter Width, and Wet Mix.',stems:'Hyperpop Vocals, Drum Fills, EDM Risers, Transition Stems',sweet:'Slice Density: 55% | Reverse Chance: 40% | Pitch Grain: +12 st | Wet Mix: 45%',tweak:'Automate Wet Mix to 100% only on beat 4 of every 8th bar to create pro glitch turnarounds automatically.'},
+  {id:11,cat:'fx',catLabel:'Experimental FX',title:'11. Shimmer Cathedral & Octave Bloom',prompt:'Design an infinite ambient cathedral reverb paired with a silky octave-up (+12 semitones) and fifth (+7 semitones) pitch-shifted feedback shimmer engine. Gently swell atmospheric tails like bowed glass while rolling off harsh sub frequencies below 200 Hz and filtering shimmering highs for a dreamy cinematic halo. Include knobs for Bloom Decay, Octave Shimmer, Swell Attack, Darken Filter, and Wet Mix.',stems:'Ambient Guitars, Felt Piano, Female Vocal Adlibs, Sci-Fi Pads',sweet:'Bloom Decay: 6.5s | Octave Shimmer: 35% | Swell Attack: 40% | Wet Mix: 35%',tweak:'Feed a single dry acoustic guitar harmonic or whispered adlib at 75% Wet to generate instant background cinematic pad layers.'},
+  {id:12,cat:'fx',catLabel:'Experimental FX',title:'12. Radio Megaphone & Tube Telephone Drive',prompt:'Build a gritty vintage megaphone, AM radio, and saturated tube telephone filter plugin. Apply steep 450 Hz high-pass and 3.2 kHz low-pass resonant bandpass shaping paired with asymmetric vacuum-tube overdrive, subtle speaker cone breakup, and tight optical peak leveling so filtered vocals cut aggressively through dense 808 mixes. Include knobs for Bandpass Focus, Tube Drive, Cone Grit, Compression, and Dry/Wet Mix.',stems:'Rap Intro Adlibs, Metalcore Pre-Breakdown Vocals, Rock Verse Hooks',sweet:'Bandpass Focus: 55% | Tube Drive: 60% | Cone Grit: 35% | Dry/Wet: 100%',tweak:'Blend Dry/Wet at 25% underneath a clean lead rap vocal to give it aggressive midrange radio bite without losing chest weight.'}
+];
+
+const MODEL_CONFIGS = {
+  v61: {
+    label: 'Suno v6.1 (Flagship Precision)',
+    sliders: 'Weirdness: 10% (0-25%) | Style Influence: 80% | Audio Influence: 70% | Variety: 0% (Off) | Personalize: Off',
+    tip: 'Fixes muffled mixes, late-track drift & stem bleed. Follows bracketed [ ] cues, duets & MIDI conditioning tightly.'
+  },
+  'v61-wild': {
+    label: 'Suno v6.1-wild (Experimental)',
+    sliders: 'Weirdness: 50% (40-60%) | Style Influence: 60% (50-70%) | Audio Influence: 50% | Variety: 0% (strict) or 35% | Personalize: Off',
+    tip: 'Wider melodic range & organic surprises with v6.1 clarity. Use Bridge Tags for mashups; avoid bloated filler adjectives.'
+  },
+  v6: {
+    label: 'Suno v6 (Baseline)',
+    sliders: 'Weirdness: 5% (0-15%) | Style Influence: 70% | Audio Influence: 70% | Variety: 0% (Off) | Personalize: Off',
+    tip: 'Reliable fallback when preserving legacy Cover/Persona vocal warmth over v6.1 studio sheen.'
+  },
+  'v6-wild': {
+    label: 'Suno v6-wild (Legacy Explore)',
+    sliders: 'Weirdness: 25% (15-35%) | Style Influence: 68% | Audio Influence: 65% | Variety: 0-25% | Personalize: Off',
+    tip: 'Older experimental engine. Upgrade to v6.1-wild for cleaner high-end and lower stem bleed.'
+  },
+  'v6-mini': {
+    label: 'Suno v6-mini (Free)',
+    sliders: 'Weirdness: 10% (0-20%) | Style Influence: 70% | Audio Influence: 65% | Variety: 0% (Off) | Personalize: Off',
+    tip: 'A free, more efficient version of premium v6 models. Keep Style Box lean (10-25 words) to avoid instruction collapse.'
+  }
+};
+
+const MODELS_PLAYBOOK = {
+  v61: {
+    title: 'Suno v6.1 — Flagship Studio Precision (Dec 14, 2026)',
+    badge: 'Flagship Precision',
+    summary: 'Directly resolves base v6 muffled low-mids and late-song fidelity dropoff on 3–8 minute tracks while tightening bracketed cues, duets, MIDI conditioning, and low-bleed stem separation.',
+    sliders: [
+      { k: 'Weirdness', v: '0% – 25% (0–10% duets/rap)' },
+      { k: 'Style Influence', v: '70% – 85%' },
+      { k: 'Audio Influence', v: '65% – 75%' },
+      { k: 'Variety', v: '0% (Off)' },
+      { k: 'Personalize', v: 'Off' }
+    ],
+    strengths: [
+      '<strong>Eliminates Muffled Audio &amp; Late-Track Drift:</strong> Maintains high-frequency air, crisp snare/vocal transients, and prompt obedience through 3–8 minute tracks.',
+      '<strong>Lowest Stem Separation Bleed:</strong> Cleaner vocal/drum/bass splits inside Suno Studio 2.0 (Auto Split / Advanced Split) for DAW mixing.',
+      '<strong>Tighter Bracketed Cues &amp; Duets:</strong> Obeys section-specific <code>[Verse | ...]</code>, <code>[Guitar Solo]</code>, and <code>[Male Baritone]</code> / <code>[Female Alto]</code> handoffs with fewer voice swaps.',
+      '<strong>Accurate MIDI Conditioning:</strong> Follows uploaded DAW/Piano Roll MIDI progressions and melody contours far more faithfully.'
+    ],
+    rules: [
+      '<strong>Use Full 6-Layer Briefs (55–85 words):</strong> v6.1 parses longer, musician-oriented relational descriptions cleanly without choking.',
+      '<strong>Watch Legacy Covers/Personas:</strong> v6.1 adds brighter studio polish that can shift legacy persona timbre—tune Audio Influence (60–75%) or compare against base <code>v6</code>.',
+      '<strong>Shape Stagnant Melodies via Lyrics:</strong> Vary line lengths, syllable asymmetry, and comma micro-pauses rather than stuffing extra adjectives.'
+    ],
+    exampleStyle: 'Modern shimmering synth-pop, infectious 118 BPM four-on-the-floor punchy kick and crisp gated snare, lush analog Juno-60 chords paired with sparkling arpeggiated bassline and clean muted funk guitar, crystalline female mezzo-soprano delivering glossy intimate verses that soar into stacked chorus harmonies with silky vibrato, wide polished stereo radio mix, restrained pulsing verse exploding into a euphoric dancefloor chorus.',
+    exampleExclude: 'screaming metal, muddiness, lo-fi crackle, country banjo, rap verses, abrasive noise'
+  },
+  'v61-wild': {
+    title: 'Suno v6.1-wild — Experimental Exploration & Genre Blending',
+    badge: 'Experimental',
+    summary: 'Combines v6.1’s cleaner audio clarity and low-bleed stems with intentional creative variance—ideal for punk, experimental electronic, progressive hybrids, and breaking out of generic AI melodies.',
+    sliders: [
+      { k: 'Weirdness', v: '40% – 60% (avoid >60%)' },
+      { k: 'Style Influence', v: '50% – 70% (avoid 90%+)' },
+      { k: 'Audio Influence', v: '40% – 60%' },
+      { k: 'Variety', v: '0% (strict) or 30–50%' },
+      { k: 'Personalize', v: 'Off' }
+    ],
+    strengths: [
+      '<strong>Organic Human Imperfections:</strong> Generates unexpected chord pivots, off-kilter rhythms, raw vocal cracks, and adventurous arrangements.',
+      '<strong>Cleaner Top-End Than v6-wild:</strong> Retains v6.1 clarity and reduced stem bleed so wild ideas are actually usable in Suno Studio or a DAW.',
+      '<strong>Ideal Sketchbook Engine:</strong> Perfect for fishing unexpected hooks before locking them into <code>v6.1</code> via Extend or Cover.'
+    ],
+    rules: [
+      '<strong>Bridge Tag Technique (Crucial):</strong> Never comma-clash opposite genres (<code>death metal, bossa nova</code>). Describe how they transition: <code>Bossa nova acoustic rhythm abruptly shifting into double-kick death metal breakdowns</code>.',
+      '<strong>Zero Adjective Stuffing:</strong> Never stack filler words (<em>majestic, celestial, breathtaking</em>); bloated prompts make <code>-wild</code> chaotic or muddy.',
+      '<strong>Keep Style Influence at 50%–70%:</strong> Pushing 90%+ fights the model’s experimental variance and causes glitchy loops.'
+    ],
+    exampleStyle: 'Experimental industrial hyperpop bridging organically into gritty glitch-folk, kinetic 146 BPM stuttering breakbeat drums and distorted sub-bass pulse, modular analog synth glitches trading bars with raw fingerpicked acoustic mountain banjo and metallic spring foley, unpolished erratic female vocal shifting between intimate whispered harmonies and distorted shouted hooks, wide contrasting spatial reverb and dry upfront percussion, sparse uncanny acoustic intro abruptly fracturing into an explosive electronic chorus drop.',
+    exampleExclude: 'stadium reverb, generic pop production, smooth lounge jazz, polished Nashville gloss'
+  },
+  v6: {
+    title: 'Suno v6 — Baseline Relational Engine',
+    badge: 'Baseline',
+    summary: 'The first relational semantic audio-language model. Remains useful as a fallback when you want to preserve warm, slightly darker legacy Cover/Persona vocal tone without v6.1’s brighter studio sheen.',
+    sliders: [
+      { k: 'Weirdness', v: '0% – 15%' },
+      { k: 'Style Influence', v: '65% – 75%' },
+      { k: 'Audio Influence', v: '70%' },
+      { k: 'Variety', v: '0% (Off)' },
+      { k: 'Personalize', v: 'Off' }
+    ],
+    strengths: [
+      '<strong>Consistent Midrange Warmth:</strong> Slightly darker analog-leaning tonal balance favored by some legacy vocal Personas.',
+      '<strong>6-Layer Relational Parsing:</strong> Introduced full 1,000-char Style Box syntax and pipe-separated bracket headers.'
+    ],
+    rules: [
+      '<strong>Watch Long-Track Drift:</strong> Tracks past 3–4 minutes can lose treble definition or drift from prompts—extend in shorter segments or switch to <code>v6.1</code>.',
+      '<strong>Harder Exclude Guardrails:</strong> Use explicit Exclude terms like <code>washed vocals, excessive ad-libs, long hall reverb</code>.'
+    ],
+    exampleStyle: 'Classic 1990s New York boom bap, head-nodding 92 BPM MPC swung drum break with punchy raw kick and cracking snare, chopped soulful Rhodes jazz piano sample and warm upright bass groove with subtle vinyl crackle, razor-sharp articulate male MC spitting intricate storytelling bars with confident breath control and crisp dry presence, warm analog SP-1200 studio grit, unbroken rhythmic pocket with DJ scratch break.',
+    exampleExclude: 'autotune singing, trap 808 glides, EDM synths, country twang, rock distortion'
+  },
+  'v6-wild': {
+    title: 'Suno v6-wild — Legacy Experimental Variant',
+    badge: 'Legacy Explore',
+    summary: 'The original v6 experimental variant. Looser structure and raw grit, superseded in most workflows by v6.1-wild’s cleaner stems and crisper audio.',
+    sliders: [
+      { k: 'Weirdness', v: '15% – 35%' },
+      { k: 'Style Influence', v: '65% – 70%' },
+      { k: 'Audio Influence', v: '60% – 70%' },
+      { k: 'Variety', v: '0% – 25%' },
+      { k: 'Personalize', v: 'Off' }
+    ],
+    strengths: [
+      '<strong>Lo-Fi / Garage Rawness:</strong> Can occasionally yield grittier, less polished underground textures when <code>v6.1-wild</code> sounds too clean.'
+    ],
+    rules: [
+      '<strong>Upgrade Path:</strong> Prefer <code>v6.1-wild</code> whenever you plan to split stems or extend past 3 minutes.',
+      '<strong>Keep Weirdness Below 35%:</strong> Older <code>-wild</code> destabilizes faster above 35% than <code>v6.1-wild</code>.'
+    ],
+    exampleStyle: 'Unfiltered garage punk, scrappy 158 BPM trashy live room drums and fuzz-overloaded bass guitar, raw tube-amp cranked Telecaster power chords drenched in spring reverb and feedback, defiant sneering female punk lead spitting snarling raw hooks with cheeky spoken attitude and shouted backing vocals, gritty lo-fi basement tape saturation, reckless high-voltage energy crashing straight into a chaotic noise outro.',
+    exampleExclude: 'glossy radio pop, autotune, clean acoustic folk, smooth jazz, EDM drops'
+  },
+  'v6-mini': {
+    title: 'Suno v6-mini — Free Efficient v6 Engine',
+    badge: 'Free Tier',
+    summary: 'Official Suno positioning: "A free, more efficient version of premium v6 models." Lighter, faster inference engine that rewards lean, focused 10–25 word prompts over dense 6-layer briefs.',
+    sliders: [
+      { k: 'Weirdness', v: '0% – 20%' },
+      { k: 'Style Influence', v: '65% – 75%' },
+      { k: 'Audio Influence', v: '65%' },
+      { k: 'Variety', v: '0% (Off)' },
+      { k: 'Personalize', v: 'Off' }
+    ],
+    strengths: [
+      '<strong>Best on Sparse &amp; Acoustic Genres:</strong> Shines on lo-fi, acoustic folk, ambient, simple pop, and singer-songwriter tracks.',
+      '<strong>Fast Sketching Without Pro Credits:</strong> Shares the same 1,000-char Style / 5,000-char Lyrics boxes as premium v6 models.'
+    ],
+    rules: [
+      '<strong>Keep Prompts Short (10–25 Words Max):</strong> Dense 6-layer prompts cause instruction collapse on <code>v6-mini</code>. State 1 genre, BPM, 2 instruments, vocal type, and 1 mood.',
+      '<strong>Avoid Intricate Multi-Solo Requests:</strong> Complex progressive arrangements or rapid genre switches require Pro <code>v6.1</code> or <code>v6.1-wild</code>.'
+    ],
+    exampleStyle: 'Lo-fi acoustic folk, 76 BPM, fingerpicked acoustic guitar and soft cello, gentle female vocal, warm intimate mood.',
+    exampleExclude: 'heavy distortion, EDM drops, trap 808s, screaming'
+  }
+};
+
+let activeModel = 'v61';
+let activeModelTab = 'v61';
+
+const PRESETS = {
+  pop: {
+    model: 'v61',
+    l1: 'Modern shimmering synth-pop',
+    l2: 'infectious 118 BPM four-on-the-floor punchy kick and crisp gated snare',
+    l3: 'lush analog Juno-60 chords paired with sparkling arpeggiated bassline and clean muted funk guitar',
+    l4: 'crystalline female mezzo-soprano delivering glossy intimate verses that soar into stacked chorus harmonies with silky vibrato',
+    l5: 'wide polished stereo radio mix',
+    l6: 'restrained pulsing verse exploding into a euphoric dancefloor chorus',
+    ex: 'screaming metal, muddiness, lo-fi crackle, country banjo, rap verses, abrasive noise',
+    mode: 'melodic'
+  },
+  hiphop: {
+    model: 'v61',
+    l1: 'Modern dark melodic trap',
+    l2: 'heavy 138 BPM half-time rolling trap drums, chest-rattling sliding 808 sub-bass, crisp triplet hi-hats and snappy rim claps',
+    l3: 'haunting minor-key reversed bell melody layered with murky analog synth pads',
+    l4: 'confident melodic male rapper blending rhythmic spoken flows with subtle pitch-corrected baritone hooks',
+    l5: 'crisp modern studio vocal foreground',
+    l6: 'moody stripped intro dropping into a massive 808 chorus',
+    ex: 'country guitar, heavy metal screaming, orchestral march, cheerful acoustic pop, EDM supersaws',
+    mode: 'rap'
+  },
+  metalcore: {
+    model: 'v61',
+    l1: 'Modern progressive metalcore',
+    l2: 'crushing 135 BPM syncopated double-kick precision and tight snapping snare',
+    l3: 'low-tuned eight-string chugging guitar riffs paired with atmospheric shimmering synth layers and sub-drop impacts',
+    l4: 'aggressive guttural male screamed verses alternating with soaring clean melodic tenor choruses',
+    l5: 'hyper-modern punchy studio wall-of-sound mix',
+    l6: 'frantic polyrhythmic verses erupting into an anthemic half-time chorus and brutal breakdown',
+    ex: 'country twang, lo-fi chillhop, hip-hop rap, acoustic folk, cheerful pop',
+    mode: 'melodic'
+  },
+  edm: {
+    model: 'v61',
+    l1: 'Euphoric sunset progressive house',
+    l2: 'soaring 124 BPM warm punchy kick and rolling sidechained bass groove',
+    l3: 'lush layered plucked chord progression, sparkling piano stabs, and warm atmospheric pads',
+    l4: 'airy emotive female vocal delivering short hypnotic chorus phrases washed in shimmering delay',
+    l5: 'wide crystalline festival stereo mix',
+    l6: 'gentle filtered intro climbing steadily into a warm hands-in-the-air melodic drop',
+    ex: 'metal guitars, trap 808s, dry acoustic folk, rap flow, abrasive dubstep',
+    mode: 'melodic'
+  },
+  rnb: {
+    model: 'v61',
+    l1: 'Atmospheric late-night alt-R&B',
+    l2: 'slow 68 BPM underwater filtered drums and deep chest-warming sub-bass',
+    l3: 'reversed lush Rhodes chords and murky analog synth pads with soft rain-on-window foley',
+    l4: 'silky brooding male tenor gliding effortlessly between intimate chest voice and airy falsetto runs',
+    l5: 'cavernous dark studio reverb with crisp dry lead focus',
+    l6: 'hypnotic smoky groove fading into a pitched-down vocal outro',
+    ex: 'bright pop, country guitar, rock drums, aggressive shouting, upbeat EDM, fast tempo',
+    mode: 'melodic'
+  },
+  indie: {
+    model: 'v61',
+    l1: 'Punchy modern British indie-garage rock',
+    l2: 'energetic 134 BPM tight crisp snare drive and driving melodic bassline',
+    l3: 'raw treble-forward Telecaster angular riffs with dry crunchy overdrive',
+    l4: 'charismatic cheeky British male vocal spitting urgent rhythmic melodies with sharp accent and minimal reverb',
+    l5: 'tight punchy modern indie-club mix',
+    l6: 'breathless infectious verses snapping straight into an explosive shout-along chorus',
+    ex: 'autotune pop, slow ballad, country steel, orchestral strings, EDM supersaws',
+    mode: 'melodic'
+  },
+  country: {
+    model: 'v61',
+    l1: 'Contemporary heartland country-rock',
+    l2: 'driving 106 BPM crisp acoustic drum kit and warm driving bass guitar',
+    l3: 'bright strumming dreadnought acoustic guitar layered with chiming Telecaster leads and subtle Hammond B3 organ swells',
+    l4: 'earnest charismatic male tenor singing relatable small-town storytelling with warm natural grit and stacked chorus harmonies',
+    l5: 'wide polished studio warmth',
+    l6: 'intimate acoustic opening lifting into an uplifting anthemic chorus',
+    ex: 'trap 808s, screaming metal, EDM supersaws, robotic autotune, dubstep',
+    mode: 'melodic'
+  },
+  cinematic: {
+    model: 'v61',
+    l1: 'Blockbuster dark hybrid action trailer score',
+    l2: 'thunderous 110 BPM war-drum taiko impacts and metallic anvil clangs',
+    l3: 'urgent frantic staccato cello ostinato rising into colossal low brass braaams and sub-bass risers',
+    l4: 'purely instrumental orchestral hybrid with epic wordless dark choir swells',
+    l5: 'massive IMAX concert-hall stereo width',
+    l6: 'brooding quiet ticking tension escalating into an apocalyptic third-act crescendo',
+    ex: 'pop singing, rap vocals, trap hi-hats, country guitar, lo-fi hiss, upbeat funk',
+    mode: 'melodic'
+  },
+  wild_glitchfolk: {
+    model: 'v61-wild',
+    l1: 'Experimental industrial hyperpop bridging organically into gritty glitch-folk',
+    l2: 'kinetic 146 BPM stuttering breakbeat drums and distorted sub-bass pulse',
+    l3: 'modular analog synth glitches trading bars with raw fingerpicked acoustic mountain banjo and metallic spring foley',
+    l4: 'unpolished erratic female vocal shifting between intimate whispered harmonies and distorted shouted hooks',
+    l5: 'wide contrasting spatial reverb and dry upfront percussion',
+    l6: 'sparse uncanny acoustic intro abruptly fracturing into an explosive electronic chorus drop',
+    ex: 'stadium reverb, generic pop production, smooth lounge jazz, polished Nashville gloss',
+    mode: 'melodic'
+  },
+  wild_doomjazz: {
+    model: 'v61-wild',
+    l1: 'Cinematic doom jazz fused with heavy trip-hop breakbeats',
+    l2: 'haunted 78 BPM swung brushed snare groove colliding with deep sub-bass drops',
+    l3: 'bowed upright acoustic bass and mournful muted trumpet layered with dusty vinyl crackle and warped tape feedback',
+    l4: 'gravelly melancholic male baritone delivering hushed spoken-sung phrases with raw breathy grit',
+    l5: 'smoky cavernous late-night analog studio warmth',
+    l6: 'slow simmering noir tension breaking into a distorted brass-and-bass bridge climax',
+    ex: 'cheerful pop, bright EDM supersaws, autotune glaze, fast metal double-kick',
+    mode: 'melodic'
+  },
+  mini_folk: {
+    model: 'v6-mini',
+    l1: 'Lo-fi acoustic folk',
+    l2: '76 BPM slow gentle groove',
+    l3: 'fingerpicked acoustic guitar and soft cello',
+    l4: 'gentle female vocal',
+    l5: 'warm intimate room sound',
+    l6: 'steady mellow progression',
+    ex: 'heavy distortion, EDM drops, trap 808s, screaming',
+    mode: 'melodic'
+  }
+};
+
+const GEMINI_RUNNER_SYSTEM_PROMPT = [
+  'You are CKNC AI Music Brain, an expert music producer, songwriter, mixing engineer, and Suno v6.1 / v6.1-wild / v6 / v6-wild / v6-mini / Suno Studio 2.0 prompt architect.',
+  '',
+  'Follow these non-negotiable Suno v6 & v6.1 laws on every output:',
+  '1. 6-Layer Relational Style Box (55-85 words, strictly under 1,000 chars; lean 10-25 words for v6-mini):',
+  '   Write one cohesive descriptive brief covering: (1) Identity & Sub-Genre -> (2) Rhythm, Exact BPM & Pulse -> (3) Lead Instruments & Physical Foley -> (4) Vocal Delivery & Kinesthetic Mechanics -> (5) Production Space & Mix -> (6) Dynamic Arc.',
+  '   For v6.1-wild crossovers, use the Bridge Tag Technique and avoid bloated filler adjectives.',
+  '2. Zero Negations in Style Box: Put ALL negative constraints in the Exclude Box.',
+  '3. Vocal Formatting in Lyrics: Melodic singing uses vowel repetition + tilde vibrato (saaaave~); rap/spoken word uses ZERO tildes (~) and relies on [breath], [pause], and ...; NEVER use hyphen-stretching (sa-a-ve).',
+  '4. Character Caps: Keep Style < 650 chars and Lyrics strictly < 4,500 chars (sweet spot 2,500-3,200).',
+  '5. Zero AI Cliches: Ban neon shadows, whispers in the dark, echoes in the night, chasing ghosts, broken wings, shattered glass, bleeding heart, ashes to dust. Use concrete lived-in details.',
+  '6. Model-Aware Sliders: v6.1 (Weirdness 0-25%, Style 70-85%, Variety 0%), v6.1-wild (Weirdness 40-60%, Style 50-70%), v6-mini (10-25 word lean brief, Weirdness 0-20%, Style 65-75%). Personalize: Off.'
+].join('\n');
+
+const PACK_FILES = [
+  {
+    name: 'Modelfile.cknc-music-brain',
+    downloadName: 'Modelfile.cknc-music-brain',
+    desc: 'Local Ollama Modelfile (gemma4:e4b, 16K context) preloaded with CKNC AI Music Brain v6.1 / v6.1-wild laws.',
+    content: [
+      'FROM gemma4:e4b',
+      '',
+      'PARAMETER num_ctx 16384',
+      'PARAMETER temperature 0.72',
+      'PARAMETER top_p 0.9',
+      '',
+      'SYSTEM """',
+      'You are CKNC AI Music Brain, an elite music producer, songwriter, mixing engineer, and Suno v6.1 / v6.1-wild / v6 / v6-wild / v6-mini / Suno Studio 2.0 prompt architect.',
+      '',
+      'Follow these non-negotiable Suno v6 & v6.1 laws on every output:',
+      '1. 6-Layer Relational Style Box (55-85 words, strictly under 1,000 chars; lean 10-25 words for v6-mini):',
+      '   Write one cohesive descriptive brief covering:',
+      '   (1) Identity & Sub-Genre -> (2) Rhythm, Exact BPM & Pulse -> (3) Lead Instruments & Physical Foley -> (4) Vocal Delivery & Kinesthetic Mechanics -> (5) Production Space & Mix -> (6) Dynamic Arc.',
+      '   For v6.1-wild crossovers, use the Bridge Tag Technique (describe how contrasting genres transition) and avoid bloated filler adjectives.',
+      '2. Zero Negations in Style Box:',
+      '   Never put "no drums", "no vocals", "zero singing", or "without autotune" in the Style Box. Put ALL negative constraints in the Exclude Box.',
+      '3. Vocal Formatting in Lyrics:',
+      '   - Melodic singing sustains: repeat core vowels + tilde vibrato (e.g. saaaave~, waaaave~).',
+      '   - Rap / fast-flow hip-hop / spoken word: STRICTLY ZERO TILDES (~). Use [breath], [pause], and ... instead.',
+      '   - Universal ban on hyphen-stretching (never write sa-a-ve or h-o-l-d).',
+      '4. Character Caps & Silent Truncation:',
+      '   Keep Lyrics strictly under 4,500 characters (sweet spot 2,500-3,200; Suno hard cap: 5,000).',
+      '5. Zero AI Cliches:',
+      '   Ban neon shadows, whispers in the dark, echoes in the night, chasing ghosts, broken wings, shattered glass, bleeding heart, ashes to dust. Use concrete physical details, timestamps, and real-world textures.',
+      '6. Model-Aware Sliders:',
+      '   - v6.1 (Precision / Duets / Long Tracks / Low-Bleed Stems / MIDI): Weirdness 0-25%, Style Influence 70-85%, Variety 0% (Off), Personalize Off.',
+      '   - v6.1-wild (Experimental / Punk / Genre Blends): Weirdness 40-60%, Style Influence 50-70%, Variety 0% (strict) or 30-50% (explore), Personalize Off.',
+      '   - v6-mini (Free): Keep Style Box lean (10-25 words) to prevent instruction collapse, Weirdness 0-20%, Style Influence 65-75%, Variety 0%.',
+      '',
+      'Always format Full Song Architect responses with four copy-ready fenced blocks:',
+      '1. Style Box (with word/char count)',
+      '2. Exclude Box',
+      '3. Recommended Model & Sliders (Engine, Weirdness %, Style Influence %, Variety, Personalize: Off)',
+      '4. Lyrics (with pipe-separated or two-line structural tags and total char count)',
+      '"""',
+      ''
+    ].join('\n')
+  }
+];
+
+const CLICHES = ['neon shadow', 'whispers in the dark', 'echoes in the night', 'chasing ghosts', 'broken wings', 'shattered glass', 'bleeding heart', 'ashes to dust', 'symphony of pain', 'tapestry of lies'];
+const BLOAT_WORDS = ['majestic', 'celestial', 'breathtaking', 'mind-blowing', 'ethereal masterpiece'];
+const NEGATIONS = [/\bno drums\b/i, /\bno vocals\b/i, /\bwithout\s+\w+/i, /\bno autotune\b/i, /\bno singing\b/i, /\bzero vocals\b/i];
+
+function setModel(m) {
+  activeModel = MODEL_CONFIGS[m] ? m : 'v61';
+  document.querySelectorAll('.model-pill').forEach(b => b.classList.toggle('active', b.dataset.model === activeModel));
+  const cfg = MODEL_CONFIGS[activeModel];
+  document.getElementById('modelIntel').innerHTML = `<strong>${cfg.label}:</strong> ${cfg.sliders} &mdash; <em>${cfg.tip}</em>`;
+  updateMeters();
+}
+
+document.querySelectorAll('.model-pill').forEach(btn => btn.addEventListener('click', () => setModel(btn.dataset.model)));
+
+function switchTab(tabName) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'tab-' + tabName));
+}
+
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+function setMeter(fillId, pct, warnThreshold) {
+  const el = document.getElementById(fillId);
+  el.style.width = Math.min(100, pct) + '%';
+  el.style.background = pct > 100 ? 'var(--red)' : (pct >= warnThreshold ? 'var(--amber)' : 'var(--green)');
+}
+
+function updateMeters() {
+  const styleTxt = document.getElementById('styleOut').value;
+  const exTxt = document.getElementById('excludeOut').value;
+  const lyrTxt = document.getElementById('lyricsOut').value;
+  const mode = document.getElementById('vocalMode').value;
+
+  const sWords = styleTxt.trim() ? styleTxt.trim().split(/\s+/).length : 0;
+  document.getElementById('styleWords').textContent = `${sWords} words (target 55-85)`;
+  document.getElementById('styleChars').textContent = `${styleTxt.length} / 1000 chars`;
+  setMeter('styleFill', (styleTxt.length / 1000) * 100, 85);
+
+  document.getElementById('excludeChars').textContent = `${exTxt.length} / 1000 chars`;
+  setMeter('excludeFill', (exTxt.length / 1000) * 100, 85);
+
+  const lWords = lyrTxt.trim() ? lyrTxt.trim().split(/\s+/).length : 0;
+  document.getElementById('lyricsWords').textContent = `${lWords} words`;
+  document.getElementById('lyricsChars').textContent = `${lyrTxt.length} / 4500 safe (5000 max)`;
+  setMeter('lyricsFill', (lyrTxt.length / 5000) * 100, 90);
+
+  const warnings = [];
+  if (styleTxt.length > 1000) warnings.push('Style Box exceeds 1,000-char limit (Suno truncates silently).');
+  if (lyrTxt.length > 4500) warnings.push('Lyrics exceed 4,500-char safe headroom.');
+  NEGATIONS.forEach(rx => { if (rx.test(styleTxt)) warnings.push(`Negation found in Style Box (${rx.source}) — move to Exclude Box.`); });
+  if (activeModel === 'v61-wild') {
+    BLOAT_WORDS.forEach(w => { if (styleTxt.toLowerCase().includes(w)) warnings.push(`Avoid filler adjective "${w}" in v6.1-wild.`); });
+  }
+  if (activeModel === 'v6-mini' && sWords > 25) {
+    warnings.push(`v6-mini works best with lean 10-25 word prompts (currently ${sWords} words).`);
+  }
+  if (mode === 'rap' && lyrTxt.includes('~')) warnings.push('Tilde (~) found in Rap/Hip-Hop lyrics — remove to avoid pitch spikes.');
+  if (/[a-zA-Z]-[a-zA-Z]-[a-zA-Z]/.test(lyrTxt)) warnings.push('Hyphen-stretching detected (e.g. a-b-c) — causes Suno stuttering.');
+  CLICHES.forEach(c => { if (lyrTxt.toLowerCase().includes(c)) warnings.push(`Cliché detected: "${c}"`); });
+
+  const lintBox = document.getElementById('lintBox');
+  if (warnings.length) {
+    lintBox.className = 'lint-box lint-warn';
+    lintBox.textContent = 'Warnings: ' + warnings.join(' | ');
+  } else {
+    lintBox.className = 'lint-box lint-ok';
+    lintBox.textContent = `Linter ready (${MODEL_CONFIGS[activeModel].label}): zero formatting, negation, or cliché warnings.`;
+  }
+}
+
+function assemble() {
+  const parts = ['l1','l2','l3','l4','l5','l6'].map(k => document.getElementById(k).value.trim()).filter(Boolean);
+  document.getElementById('styleOut').value = parts.join(', ') + (parts.length ? '.' : '');
+  updateMeters();
+}
+
+document.getElementById('assembleBtn').addEventListener('click', assemble);
+
+document.getElementById('clearStudioBtn').addEventListener('click', () => {
+  document.getElementById('presetSel').value = 'custom';
+  ['l1','l2','l3','l4','l5','l6','styleOut','excludeOut','lyricsOut'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('loadedBanner').classList.remove('show');
+  updateMeters();
+});
+
+document.getElementById('presetSel').addEventListener('change', (e) => {
+  const p = PRESETS[e.target.value];
+  if (!p) return;
+  if (p.model) setModel(p.model);
+  ['l1','l2','l3','l4','l5','l6'].forEach(k => document.getElementById(k).value = p[k]);
+  document.getElementById('excludeOut').value = p.ex;
+  document.getElementById('vocalMode').value = p.mode;
+  document.getElementById('loadedBanner').classList.remove('show');
+  assemble();
+});
+
+['styleOut', 'excludeOut', 'lyricsOut', 'vocalMode'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateMeters);
+  document.getElementById(id).addEventListener('change', updateMeters);
+});
+
+async function copyField(id, btn) { await copyText(document.getElementById(id).value, btn); }
+async function copyPre(id, btn) { await copyText(document.getElementById(id).textContent, btn); }
+async function copyText(val, btn) {
+  try {
+    await navigator.clipboard.writeText(val);
+    const old = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('ok'); }, 1300);
+  } catch { alert('Clipboard copy blocked; select text manually.'); }
+}
+
+document.getElementById('copyAllBtn').addEventListener('click', (e) => {
+  const cfg = MODEL_CONFIGS[activeModel];
+  const md = `### Engine & Sliders\n- **Model:** ${cfg.label}\n- **Sliders:** ${cfg.sliders}\n\n### Style Box\n\`\`\`text\n${document.getElementById('styleOut').value}\n\`\`\`\n\n### Exclude Box\n\`\`\`text\n${document.getElementById('excludeOut').value}\n\`\`\`\n\n### Lyrics\n\`\`\`text\n${document.getElementById('lyricsOut').value}\n\`\`\`\n`;
+  copyText(md, e.target);
+});
+
+function buildWorkflow() {
+  const type = document.getElementById('wfType').value;
+  const target = document.getElementById('wfTarget').value.trim() || '[Describe target instrument, MIDI progression, locked hook, or revision goal]';
+  const notes = document.getElementById('wfNotes').value.trim() || 'None';
+  let out = '';
+  if (type === 'reverse') {
+    out = `Listen directly to the uploaded audio recording itself. Do NOT search the internet or guess from metadata.\n\n1. Analyze exact Genre/Sub-genre, BPM, Time Signature, Key/Mood, Instrument & Foley layers (with timestamps), Vocal timbre/mechanics, and Syllable rhythm per bar.\n2. Convert your analysis into a Suno v6.1 Recreation Kit:\n   - Style Box (one cohesive 55-85 word 6-Layer Relational Brief, zero negations)\n   - Exclude Box\n   - Recommended Engine & Sliders (v6.1 vs v6.1-wild, Weirdness, Style Influence, Variety: 0%)\n   - Structurally matched Lyrics/Meta-Tag blueprint matching the exact syllable pattern.\n\nFocus / Notes: ${target} | ${notes}`;
+  } else if (type === 'stem') {
+    out = `Compare the two uploaded audio files (Full Mix vs. Muted-Stem Version) OR analyze where the requested element belongs.\n\nTarget / Missing Element: ${target}\nContext: ${notes}\n\n1. Identify the exact missing/target instrument, its timestamps, frequency register, tone, rhythm, and playing technique.\n2. Write an isolated Suno Studio 2.0 Track Prompt (25-45 words) to regenerate ONLY that layer cleanly in tempo and key (leveraging v6.1 low-bleed separation), plus an Exclude Box blocking drums, vocals, and unrelated instruments.`;
+  } else if (type === 'critique') {
+    out = `Listen to my uploaded Suno track and critique it like a veteran mixing & A&R producer across: (1) Songwriting & Hook Impact, (2) Vocal Delivery & Prosody, (3) Arrangement & Pacing, (4) Mix Translation & AI Artifacts (check 200-400 Hz low-mid buildup).\n\nLOCKED ELEMENTS (DO NOT CHANGE THESE): ${target}\nExtra Context: ${notes}\n\nProvide concrete fixes and rewrite the Suno v6.1 Style Box (55-85 words), Exclude Box, and Lyrics (<4,500 chars) while preserving 100% of my Locked Elements.`;
+  } else {
+    out = `Design a Suno v6.1 MIDI Conditioning & Suno Studio 2.0 Round-Trip workflow for my harmonic/melodic idea.\n\nMIDI / Progression Details: ${target}\nContext: ${notes}\n\n1. Write a 6-Layer Suno v6.1 Style Box (55-85 words) + Exclude Box + Slider Recipe (Variety: 0%) so v6.1 locks faithfully onto the MIDI contour.\n2. Write bracketed [ ] section entry cues (which v6.1 follows tightly) for Intro, Verse, Pre-Chorus, Chorus, and Bridge.\n3. Outline the post-gen Studio Round-Trip: Low-Bleed Auto/Advanced Stem Split -> Grid Check (Shift+C) -> Get MIDI & DAW Quantize -> Carve 200-400 Hz low-mids.`;
+  }
+  document.getElementById('wfOut').textContent = out;
+}
+document.getElementById('genWfBtn').addEventListener('click', buildWorkflow);
+['wfType','wfTarget','wfNotes'].forEach(id => document.getElementById(id).addEventListener('input', buildWorkflow));
+buildWorkflow();
+
+// Dual-Engine Runner: Ollama + Direct Client-Side Gemini API
+const GEMINI_KEY_STORAGE = 'cknc_gemini_api_key';
+let uploadedAudioParts = [];
+
+document.querySelectorAll('.engine-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const eng = btn.dataset.engine;
+    document.querySelectorAll('.engine-btn').forEach(b => b.classList.toggle('active', b.dataset.engine === eng));
+    document.getElementById('engineOllamaPane').classList.toggle('active', eng === 'ollama');
+    document.getElementById('engineGeminiPane').classList.toggle('active', eng === 'gemini');
+  });
+});
+
+function parseOutputIntoStudio(rawText) {
+  const txt = (rawText || '').trim();
+  if (!txt) return false;
+
+  const pickSection = (labelRegex) => {
+    const m = txt.match(labelRegex);
+    return m ? m[1].trim() : '';
+  };
+
+  let style = pickSection(/===\s*STYLE\s*BOX\s*===\s*([\s\S]*?)(?====\s*[A-Z ]+===|$)/i);
+  let exclude = pickSection(/===\s*EXCLUDE\s*BOX\s*===\s*([\s\S]*?)(?====\s*[A-Z ]+===|$)/i);
+  let lyrics = pickSection(/===\s*LYRICS(?:\s*&\s*META-TAGS)?\s*===\s*([\s\S]*?)(?====\s*[A-Z ]+===|$)/i);
+
+  if (!style) {
+    const mStyle = txt.match(/(?:\*\*|###)?\s*1?\.?\s*Style Box[\s\S]*?```(?:text)?\n([\s\S]*?)```/i);
+    if (mStyle) style = mStyle[1].trim();
+  }
+  if (!exclude) {
+    const mEx = txt.match(/(?:\*\*|###)?\s*2?\.?\s*Exclude Box[\s\S]*?```(?:text)?\n([\s\S]*?)```/i);
+    if (mEx) exclude = mEx[1].trim();
+  }
+  if (!lyrics) {
+    const mLyr = txt.match(/(?:\*\*|###)?\s*4?\.?\s*Lyrics[\s\S]*?```(?:text)?\n([\s\S]*?)```/i);
+    if (mLyr) lyrics = mLyr[1].trim();
+  }
+
+  style = style.replace(/^```(?:text)?\s*/i, '').replace(/```\s*$/, '').trim();
+  exclude = exclude.replace(/^```(?:text)?\s*/i, '').replace(/```\s*$/, '').trim();
+  lyrics = lyrics.replace(/^```(?:text)?\s*/i, '').replace(/```\s*$/, '').trim();
+
+  if (!style && !exclude && !lyrics) return false;
+
+  if (style) {
+    document.getElementById('styleOut').value = style;
+    const clauses = style.replace(/\.$/, '').split(/,\s*/);
+    if (clauses.length >= 6) {
+      document.getElementById('l1').value = clauses[0];
+      document.getElementById('l2').value = clauses[1];
+      document.getElementById('l3').value = clauses[2];
+      document.getElementById('l4').value = clauses[3];
+      document.getElementById('l5').value = clauses[4];
+      document.getElementById('l6').value = clauses.slice(5).join(', ');
+    }
+  }
+  if (exclude) document.getElementById('excludeOut').value = exclude;
+  if (lyrics) document.getElementById('lyricsOut').value = lyrics;
+
+  document.getElementById('loadedBannerText').innerHTML = `Loaded AI Runner output into Brain Studio boxes (${style.length} Style chars &middot; ${lyrics.length} Lyrics chars).`;
+  document.getElementById('loadedBanner').classList.add('show');
+  updateMeters();
+  return true;
+}
+
+document.getElementById('runOllamaBtn').addEventListener('click', async () => {
+  const url = document.getElementById('ollamaUrl').value.trim();
+  const model = document.getElementById('ollamaModel').value.trim();
+  const prompt = document.getElementById('ollamaPrompt').value.trim();
+  const outEl = document.getElementById('aiRunnerOut');
+  if (!prompt) { outEl.textContent = 'Enter a song concept first.'; return; }
+  outEl.textContent = 'Generating with ' + model + '...';
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, prompt: `[Target Suno Engine: ${MODEL_CONFIGS[activeModel].label}]\n${prompt}`, stream: false })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    outEl.textContent = data.response || JSON.stringify(data, null, 2);
+  } catch (err) {
+    outEl.textContent = 'Request failed: ' + err.message + '\nOpen the Browser CORS Setup Guide above and launch Ollama with OLLAMA_ORIGINS=*.';
+  }
+});
+
+// Gemini API key persistence in browser localStorage
+const geminiKeyInput = document.getElementById('geminiApiKey');
+const geminiKeyStatus = document.getElementById('geminiKeyStatus');
+function syncGeminiKeyUi() {
+  const saved = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+  if (saved && !geminiKeyInput.value) geminiKeyInput.value = saved;
+  geminiKeyStatus.textContent = saved
+    ? 'API key stored locally in browser localStorage (never leaves this device except directly to Google Gemini API).'
+    : 'No API key saved in this browser.';
+}
+geminiKeyInput.addEventListener('input', () => {
+  const val = geminiKeyInput.value.trim();
+  if (val) {
+    localStorage.setItem(GEMINI_KEY_STORAGE, val);
+  } else {
+    localStorage.removeItem(GEMINI_KEY_STORAGE);
+  }
+  syncGeminiKeyUi();
+});
+document.getElementById('toggleKeyVisBtn').addEventListener('click', (e) => {
+  const isPwd = geminiKeyInput.type === 'password';
+  geminiKeyInput.type = isPwd ? 'text' : 'password';
+  e.target.textContent = isPwd ? 'Hide' : 'Show';
+});
+document.getElementById('clearGeminiKeyBtn').addEventListener('click', () => {
+  localStorage.removeItem(GEMINI_KEY_STORAGE);
+  geminiKeyInput.value = '';
+  syncGeminiKeyUi();
+});
+syncGeminiKeyUi();
+
+const geminiModelSel = document.getElementById('geminiModelSel');
+const geminiCustomWrap = document.getElementById('geminiCustomModelWrap');
+geminiModelSel.addEventListener('change', () => {
+  geminiCustomWrap.style.display = geminiModelSel.value === 'custom' ? 'block' : 'none';
+});
+
+function inferAudioMime(file) {
+  if (file.type && file.type.startsWith('audio/')) return file.type;
+  const n = file.name.toLowerCase();
+  if (n.endsWith('.wav')) return 'audio/wav';
+  if (n.endsWith('.ogg')) return 'audio/ogg';
+  if (n.endsWith('.m4a')) return 'audio/mp4';
+  return 'audio/mp3';
+}
+
+function renderAudioChips() {
+  const listEl = document.getElementById('audioFilesList');
+  listEl.innerHTML = uploadedAudioParts.map((item, idx) =>
+    `<span class="audio-chip">#${idx + 1}: ${escapeHtml(item.name)} (${item.sizeMb} MB &middot; ${item.mimeType})</span>`
+  ).join('');
+}
+
+function handleAudioFiles(fileList) {
+  const files = Array.from(fileList || []).slice(0, 2);
+  if (!files.length) return;
+  const maxBytes = 15.5 * 1024 * 1024;
+  uploadedAudioParts = [];
+  let pending = files.length;
+  files.forEach(file => {
+    if (file.size > maxBytes) {
+      document.getElementById('aiRunnerOut').textContent = `File "${file.name}" exceeds ~15 MB browser inlineLimit. Trim or encode to MP3/M4A first.`;
+      pending--;
+      renderAudioChips();
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      uploadedAudioParts.push({
+        name: file.name,
+        sizeMb: (file.size / (1024 * 1024)).toFixed(2),
+        mimeType: inferAudioMime(file),
+        data: base64
+      });
+      pending--;
+      if (pending <= 0) renderAudioChips();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+const dropZone = document.getElementById('audioDropZone');
+const audioInput = document.getElementById('geminiAudioInput');
+dropZone.addEventListener('click', () => audioInput.click());
+dropZone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); audioInput.click(); } });
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  if (e.dataTransfer && e.dataTransfer.files) handleAudioFiles(e.dataTransfer.files);
+});
+audioInput.addEventListener('change', () => {
+  if (audioInput.files) handleAudioFiles(audioInput.files);
+});
+document.getElementById('clearAudioBtn').addEventListener('click', () => {
+  uploadedAudioParts = [];
+  audioInput.value = '';
+  renderAudioChips();
+});
+
+document.getElementById('runGeminiBtn').addEventListener('click', async () => {
+  const apiKey = (geminiKeyInput.value.trim() || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+  const outEl = document.getElementById('aiRunnerOut');
+  if (!apiKey) {
+    outEl.textContent = 'Enter your Gemini API key above (saved locally in browser localStorage), or grab the £0+ Pro Skills bundle from Tab 5 to use inside the Free Google Gemini App.';
+    return;
+  }
+  const selModel = geminiModelSel.value;
+  const modelId = selModel === 'custom'
+    ? (document.getElementById('geminiCustomModel').value.trim() || 'gemini-4-hydrogen')
+    : selModel;
+  const mode = document.getElementById('geminiMode').value;
+  const userBrief = document.getElementById('geminiPrompt').value.trim();
+  if (!userBrief && !uploadedAudioParts.length) {
+    outEl.textContent = 'Enter a Song Concept / Audio Audit Brief or upload 1-2 audio tracks first.';
+    return;
+  }
+
+  const systemText = GEMINI_RUNNER_SYSTEM_PROMPT + '\n\nFORMAT REQUIREMENT: Always include clean markers === STYLE BOX ===, === EXCLUDE BOX ===, === SLIDERS ===, === LYRICS ===, and === NOTES === so outputs load cleanly into Brain Studio.';
+  const modeInstructions = {
+    full: 'Mode 1 (Full Song + Lyrics)',
+    reverse: 'Mode 2 (Direct Audio Reverse-Engineer — listen strictly to the attached audio waveform without guessing metadata)',
+    stem: 'Mode 3 (Missing Stem Rebuild — isolate and prompt ONLY the missing/target instrument layer)',
+    critique: 'Mode 4 (Producer Critique & Revision — preserve any Locked Elements untouched while fixing weaknesses)'
+  }[mode] || 'Mode 1 (Full Song + Lyrics)';
+
+  const parts = [
+    {
+      text: `Target Engine: ${MODEL_CONFIGS[activeModel].label}\nSelected Mode: ${modeInstructions}\nRecommended Slider Envelope: ${MODEL_CONFIGS[activeModel].sliders}\n\nUser Brief:\n${userBrief || 'Analyze the attached audio and build a recreation kit.'}`
+    }
+  ];
+  uploadedAudioParts.forEach(a => {
+    parts.push({ inlineData: { mimeType: a.mimeType, data: a.data } });
+  });
+
+  outEl.textContent = `Calling Gemini API (${modelId}, ${uploadedAudioParts.length} audio attachment(s))...`;
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemText }] },
+        contents: [{ role: 'user', parts }]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const errMsg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+      throw new Error(errMsg);
+    }
+    const candidateText = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
+      ? data.candidates[0].content.parts.map(p => p.text || '').join('\n')
+      : JSON.stringify(data, null, 2);
+    outEl.textContent = candidateText;
+  } catch (err) {
+    outEl.textContent = 'Gemini API request failed: ' + err.message;
+  }
+});
+
+['loadOllamaToStudioBtn', 'loadGeminiToStudioBtn'].forEach(btnId => {
+  document.getElementById(btnId).addEventListener('click', () => {
+    const raw = document.getElementById('aiRunnerOut').textContent;
+    if (!parseOutputIntoStudio(raw)) {
+      alert('No parseable Style Box / Exclude Box / Lyrics block found in AI Producer Output yet.');
+    }
+  });
+});
+
+// ================= TAB 2: MODEL PLAYBOOKS (v6.1 / WILD) =================
+const modelPlaybookDetail = document.getElementById('modelPlaybookDetail');
+
+function renderModelPlaybook(key) {
+  activeModelTab = MODELS_PLAYBOOK[key] ? key : 'v61';
+  document.querySelectorAll('#modelSubTabs .sub-tab').forEach(b => b.classList.toggle('active', b.dataset.modelTab === activeModelTab));
+  const d = MODELS_PLAYBOOK[activeModelTab];
+  modelPlaybookDetail.innerHTML = `
+    <div class="card-head" style="margin-bottom:10px">
+      <div>
+        <h3 style="margin:0 0 4px;font-size:1.12rem">${d.title}</h3>
+        <div class="meta">${d.summary}</div>
+      </div>
+      <div class="row" style="margin-top:0">
+        <span class="cat-badge cat-mix">${d.badge}</span>
+        <button class="btn blue" id="activateModelBtn" data-activate="${activeModelTab}">Activate ${activeModelTab} in Brain Studio</button>
+      </div>
+    </div>
+    <div class="slider-grid">
+      ${d.sliders.map(s => `<div class="slider-chip"><div class="k">${s.k}</div><div class="v">${s.v}</div></div>`).join('')}
+    </div>
+    <div class="grid-2" style="margin-top:16px">
+      <div class="panel" style="background:var(--panel2)">
+        <h3>Core Strengths &amp; Fixes</h3>
+        <ul class="playbook-list">${d.strengths.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+      <div class="panel" style="background:var(--panel2)">
+        <h3>Optimal Prompting Rules &amp; Watch-Outs</h3>
+        <ul class="playbook-list">${d.rules.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="box-label">Copy-Ready ${activeModelTab} Example Style Box</div>
+      <div class="style-box">${d.exampleStyle}</div>
+      <div class="box-label" style="margin-top:8px">Exclude Box</div>
+      <div class="exclude-box">${d.exampleExclude}</div>
+      <div class="row">
+        <button class="btn" id="loadPlaybookExampleBtn">Load Example into Brain Studio</button>
+        <button class="btn sec" id="copyPlaybookStyleBtn">Copy Example Style</button>
+      </div>
+    </div>
+  `;
+}
+
+document.querySelectorAll('#modelSubTabs .sub-tab').forEach(btn => {
+  btn.addEventListener('click', () => renderModelPlaybook(btn.dataset.modelTab));
+});
+
+modelPlaybookDetail.addEventListener('click', async (e) => {
+  const actBtn = e.target.closest('#activateModelBtn');
+  if (actBtn) {
+    setModel(actBtn.dataset.activate);
+    switchTab('studio');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (e.target.closest('#loadPlaybookExampleBtn')) {
+    const d = MODELS_PLAYBOOK[activeModelTab];
+    setModel(activeModelTab);
+    document.getElementById('styleOut').value = d.exampleStyle;
+    document.getElementById('excludeOut').value = d.exampleExclude;
+    document.getElementById('loadedBannerText').innerHTML = `Loaded <strong>${d.title}</strong> example &mdash; Sliders: <code>${MODEL_CONFIGS[activeModelTab].sliders}</code>`;
+    document.getElementById('loadedBanner').classList.add('show');
+    updateMeters();
+    switchTab('studio');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  const copyBtn = e.target.closest('#copyPlaybookStyleBtn');
+  if (copyBtn) {
+    await copyText(MODELS_PLAYBOOK[activeModelTab].exampleStyle, copyBtn);
+  }
+});
+
+renderModelPlaybook('v61');
+
+// ================= TAB 3: 100-PROMPT STARTER SHEET =================
+const genreFilter = document.getElementById('genreFilter');
+const promptModelTarget = document.getElementById('promptModelTarget');
+const promptSearch = document.getElementById('promptSearch');
+const promptsGrid = document.getElementById('promptsGrid');
+const promptStats = document.getElementById('promptStats');
+
+function getEffectiveSliders(item, targetEngine) {
+  if (targetEngine === 'v61') {
+    const isLowWeird = item.g.startsWith('02.') || item.g.startsWith('16.') || item.g.startsWith('10.') || item.g.startsWith('13.');
+    return `Engine: v6.1 | Weirdness: ${isLowWeird ? '5%' : '10–15%'} | Style: 75–80% | Variety: 0% (Off)`;
+  }
+  if (targetEngine === 'v61-wild') {
+    return 'Engine: v6.1-wild | Weirdness: 45–55% | Style: 60% | Variety: 0% (strict) or 35%';
+  }
+  if (targetEngine === 'v6-wild') {
+    return 'Engine: v6-wild | Weirdness: 20–30% | Style: 68% | Variety: 0–20%';
+  }
+  if (targetEngine === 'v6-mini') {
+    return 'Engine: v6-mini (Free) | Condense Style to 10–25 words | Weirdness: 10% | Style: 70% | Variety: 0%';
+  }
+  return `Engine: v6 | ${item.sl}`;
+}
+
+[...new Set(PROMPTS.map(p => p.g))].forEach(g => {
+  const opt = document.createElement('option');
+  opt.value = g; opt.textContent = g;
+  genreFilter.appendChild(opt);
+});
+
+function renderPrompts() {
+  const gVal = genreFilter.value;
+  const tEngine = promptModelTarget.value;
+  const q = promptSearch.value.trim().toLowerCase();
+  const list = PROMPTS.filter(p => {
+    const gOk = gVal === 'all' || p.g === gVal;
+    const qOk = !q || (p.t + ' ' + p.g + ' ' + p.s + ' ' + p.e).toLowerCase().includes(q);
+    return gOk && qOk;
+  });
+  promptStats.textContent = `Showing ${list.length} / ${PROMPTS.length}`;
+  promptsGrid.innerHTML = list.map(p => {
+    const sliderTxt = getEffectiveSliders(p, tEngine);
+    return `
+    <article class="card" data-prompt-id="${p.id}">
+      <div class="card-head">
+        <h2 class="card-title">#${p.id} ${p.t}</h2>
+        <span class="genre-pill">${p.g.replace(/^\d+\.\s*/, '')}</span>
+      </div>
+      <div>
+        <div class="box-label">Style Box (${p.s.split(/\s+/).length} words)</div>
+        <div class="style-box">${p.s}</div>
+      </div>
+      <div>
+        <div class="box-label">Exclude Box</div>
+        <div class="exclude-box">${p.e}</div>
+      </div>
+      <div class="meta"><strong>Sliders:</strong> ${sliderTxt}</div>
+      <div class="card-actions">
+        <button class="btn blue load-studio-btn" data-action="load" data-id="${p.id}">Load in Brain Studio</button>
+        <button class="btn" data-action="copy-s" data-id="${p.id}">Copy Style</button>
+        <button class="btn sec" data-action="copy-e" data-id="${p.id}">Copy Exclude</button>
+      </div>
+    </article>
+  `;
+  }).join('');
+}
+
+function loadPromptIntoStudio(item) {
+  const tEngine = promptModelTarget.value;
+  setModel(tEngine);
+  document.getElementById('presetSel').value = 'custom';
+  ['l1','l2','l3','l4','l5','l6'].forEach(id => document.getElementById(id).value = '');
+  const clauses = item.s.replace(/\.$/, '').split(/,\s*/);
+  if (clauses.length >= 6) {
+    document.getElementById('l1').value = clauses[0];
+    document.getElementById('l2').value = clauses[1];
+    document.getElementById('l3').value = clauses[2];
+    document.getElementById('l4').value = clauses[3];
+    document.getElementById('l5').value = clauses[4];
+    document.getElementById('l6').value = clauses.slice(5).join(', ');
+  }
+  document.getElementById('styleOut').value = item.s;
+  document.getElementById('excludeOut').value = item.e;
+  const isRap = item.g.startsWith('02.') || item.g.startsWith('16.');
+  document.getElementById('vocalMode').value = isRap ? 'rap' : 'melodic';
+
+  const banner = document.getElementById('loadedBanner');
+  document.getElementById('loadedBannerText').innerHTML = `Loaded <strong>#${item.id} ${item.t}</strong> (${item.g.replace(/^\d+\.\s*/, '')}) &mdash; <code>${getEffectiveSliders(item, tEngine)}</code>`;
+  banner.classList.add('show');
+
+  updateMeters();
+  switchTab('studio');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+genreFilter.addEventListener('change', renderPrompts);
+promptModelTarget.addEventListener('change', renderPrompts);
+promptSearch.addEventListener('input', renderPrompts);
+
+promptsGrid.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-id]');
+  if (!btn) return;
+  const item = PROMPTS.find(p => p.id === Number(btn.dataset.id));
+  if (!item) return;
+  const action = btn.dataset.action;
+  if (action === 'load') {
+    loadPromptIntoStudio(item);
+  } else {
+    await copyText(action === 'copy-s' ? item.s : item.e, btn);
+  }
+});
+
+renderPrompts();
+
+// ================= TAB 3: 12 STUDIO PLUGIN PROMPTS =================
+let activePluginCat = 'all';
+const pluginsGrid = document.getElementById('pluginsGrid');
+const pluginSearch = document.getElementById('pluginSearch');
+const pluginStats = document.getElementById('pluginStats');
+
+function renderPlugins() {
+  const q = pluginSearch.value.trim().toLowerCase();
+  const filtered = PLUGINS.filter(p => {
+    const catOk = activePluginCat === 'all' || p.cat === activePluginCat;
+    const textOk = !q || [p.title, p.prompt, p.stems, p.sweet, p.tweak].join(' ').toLowerCase().includes(q);
+    return catOk && textOk;
+  });
+  pluginStats.textContent = `Showing ${filtered.length} / ${PLUGINS.length}`;
+  pluginsGrid.innerHTML = filtered.map(p => {
+    const cls = p.cat === 'mix' ? 'cat-mix' : (p.cat === 'time' ? 'cat-time' : 'cat-fx');
+    return `
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">${p.title}</h2>
+          <span class="cat-badge ${cls}">${p.catLabel}</span>
+        </div>
+        <div class="prompt-box">${p.prompt}</div>
+        <div class="meta"><strong>Target Stems:</strong> ${p.stems}</div>
+        <div class="meta"><strong>Sweet Spot:</strong> ${p.sweet}</div>
+        <div class="meta"><strong>Creative Tweak:</strong> ${p.tweak}</div>
+        <div class="card-actions">
+          <span class="meta">${p.prompt.length} chars</span>
+          <button class="btn" style="margin-left:auto" data-plugin-id="${p.id}">Copy Plugin Prompt</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+document.querySelectorAll('#tab-plugins .pill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#tab-plugins .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activePluginCat = btn.dataset.cat;
+    renderPlugins();
+  });
+});
+
+pluginSearch.addEventListener('input', renderPlugins);
+
+pluginsGrid.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-plugin-id]');
+  if (!btn) return;
+  const item = PLUGINS.find(p => p.id === Number(btn.dataset.pluginId));
+  if (!item) return;
+  await copyText(item.prompt, btn);
+});
+
+renderPlugins();
+
+// ================= TAB 5: AGENT SKILLS & SETUP =================
+const packGrid = document.getElementById('packGrid');
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function downloadFile(filename, content) {
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+packGrid.innerHTML = PACK_FILES.map((f, idx) => {
+  const lines = f.content.split('\n').length;
+  const dlName = f.downloadName || f.name;
+  return `
+    <article class="file-card" data-file-idx="${idx}">
+      <div class="card-head">
+        <div>
+          <h2 style="margin:0 0 2px">${f.name}</h2>
+          <div class="meta">${f.desc} (${lines} lines &middot; ${f.content.length} chars)</div>
+        </div>
+        <div class="row" style="margin-top:0">
+          <button class="btn" data-file-action="copy" data-file-idx="${idx}">Copy Contents</button>
+          <button class="btn sec" data-file-action="download" data-file-idx="${idx}" title="Download ${dlName}">Download ${dlName}</button>
+        </div>
+      </div>
+      <details class="file-preview">
+        <summary>Preview ${f.name}</summary>
+        <pre class="file-pre">${escapeHtml(f.content)}</pre>
+      </details>
+    </article>
+  `;
+}).join('');
+
+packGrid.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-file-action]');
+  if (!btn) return;
+  const file = PACK_FILES[Number(btn.dataset.fileIdx)];
+  if (!file) return;
+  if (btn.dataset.fileAction === 'copy') {
+    await copyText(file.content, btn);
+  } else {
+    downloadFile(file.downloadName || file.name, file.content);
+  }
+});
+
+setModel('v61');
+</script>
+</body>
+</html>

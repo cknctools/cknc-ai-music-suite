@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CKNC AI Music Suite — 12 Studio Plugin Prompts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@500;700&display=swap">
+<style>
+  :root {
+    --bg: #080807;
+    --panel: #121110;
+    --panel-2: #1a1917;
+    --border: #2e2d2b;
+    --text: #dedad2;
+    --muted: #8c8881;
+    --accent: #c4823f;
+    --accent-2: #8c7355;
+    --green: #7c9a6d;
+    --purple: #b87c52;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Libre Baskerville', Georgia, serif;
+    background: var(--bg); color: var(--text); line-height: 1.55;
+  }
+  header {
+    padding: 28px 24px 20px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #161412 0%, #080807 100%);
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  h1, h2 { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
+  h1 { margin: 0 0 6px; font-size: 1.8rem; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.92rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .tab {
+    background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.78rem;
+    font-family: 'Courier Prime', monospace; text-transform: uppercase; letter-spacing: 0.06em;
+    transition: all .15s ease;
+  }
+  .tab:hover { color: var(--text); border-color: var(--accent-2); }
+  .tab.active { background: linear-gradient(135deg, #784825 0%, #4f2f18 100%); color: #f5efe6; border-color: var(--accent-2); }
+  .search {
+    margin-left: auto; background: var(--panel2); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 14px; border-radius: 6px; min-width: 240px; font-size: 0.86rem; font-family: 'Courier Prime', monospace;
+  }
+  main { padding: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .badge {
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 4px 9px; border-radius: 4px; white-space: nowrap; font-family: 'Courier Prime', monospace; border: 1px solid #3d3126;
+  }
+  .cat-mix { background: rgba(196,130,63,0.14); color: var(--accent); }
+  .cat-time { background: rgba(124,154,109,0.14); color: var(--green); }
+  .cat-fx { background: rgba(184,124,82,0.16); color: var(--purple); }
+  h2 { margin: 0; font-size: 1.08rem; }
+  .prompt-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px; font-size: 0.84rem; color: var(--text); font-family: 'Courier Prime', monospace;
+  }
+  .meta { font-size: 0.8rem; color: var(--muted); }
+  .meta strong { color: var(--text); }
+  .actions { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 4px; }
+  .btn {
+    background: linear-gradient(135deg, #784825 0%, #4f2f18 100%); color: #f5efe6; border: 1px solid var(--accent-2); border-radius: 6px;
+    padding: 8px 14px; font-weight: 700; font-size: 0.78rem; cursor: pointer; font-family: 'Courier Prime', monospace; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .btn:hover { filter: brightness(1.08); border-color: #d19a66; }
+  .btn.copied { background: var(--green); color: #080807; border-color: var(--green); }
+  .count { font-size: 0.78rem; color: var(--muted); font-family: 'Courier Prime', monospace; }
+  @media print {
+    body { background: #fff; color: #111; }
+    header { background: #fff; border-color: #ccc; }
+    .toolbar, .btn { display: none; }
+    .card { break-inside: avoid; background: #fff; border-color: #ccc; color: #111; }
+    .prompt-box { background: #f6f7f9; color: #111; border-color: #ddd; }
+    .meta, .sub { color: #444; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>CKNC AI Music Suite &mdash; 12 Studio Plugin Prompts</h1>
+    <p class="sub">Copy-paste DSP blueprints built for Suno Studio 2.0's text-prompted plugin generator (Mix Utilities, Time &amp; Modulation, Experimental FX).</p>
+    <div class="toolbar">
+      <button class="tab active" data-cat="all">All (12)</button>
+      <button class="tab" data-cat="mix">Mix Utilities (4)</button>
+      <button class="tab" data-cat="time">Time &amp; Modulation (4)</button>
+      <button class="tab" data-cat="fx">Experimental FX (4)</button>
+      <input id="search" class="search" type="search" placeholder="Filter by stem, knob, or effect...">
+    </div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div id="grid" class="grid"></div>
+  </div>
+</main>
+<script>
+const PLUGINS = [
+  {
+    id: 1, cat: 'mix', catLabel: 'Mix Utility',
+    title: '1. Vocal Air & Stereo Widener',
+    prompt: 'Create a mastering-grade Mid/Side vocal air exciter and stereo widener. Apply a silky 10 kHz harmonic air shelf and subtle upper-mid presence lift strictly to the vocal center while gently widening frequencies above 1.2 kHz using phase-coherent Haas micro-delay. Keep everything below 300 Hz strictly mono and add a soft de-esser ceiling at 6.5 kHz to prevent sibilance harshness. Include knobs for Air Boost, Presence, Stereo Width, De-Ess, and Output Trim.',
+    stems: 'Lead Vocals, Backing Harmonies, Acoustic Guitar Doubles',
+    sweet: 'Air Boost: 35% | Presence: 20% | Stereo Width: 40% | De-Ess: 50%',
+    tweak: 'Push Stereo Width to 75% on stacked chorus backing vocals while keeping the lead vocal at 15% for instant depth contrast.'
+  },
+  {
+    id: 2, cat: 'mix', catLabel: 'Mix Utility',
+    title: '2. Punch Bus & Drum Transient Smasher',
+    prompt: 'Build an aggressive parallel drum bus compressor and transient shaper inspired by classic British FET limiting. Add a fast-attack snap enhancer to bring out kick beater and snare crack, followed by a warm parallel saturation compressor with a 100 Hz sidechain high-pass filter so sub-bass stays tight and un-squashed. Include knobs for Transient Punch, Crush Ratio, Analog Drive, Sidechain HPF, and Parallel Blend.',
+    stems: 'Full Drum Bus, Kick & Snare Sub-Mix, Acoustic Stomp Percussion',
+    sweet: 'Transient Punch: 45% | Crush Ratio: 4:1 | Analog Drive: 25% | Parallel Blend: 35%',
+    tweak: 'Crank Crush Ratio to 10:1 and Parallel Blend to 60% during heavy rock or metalcore breakdowns.'
+  },
+  {
+    id: 3, cat: 'mix', catLabel: 'Mix Utility',
+    title: '3. Analog Console & 2-Inch Tape Glue',
+    prompt: 'Design a warm vintage 2-inch analog tape machine and British console channel saturator for gluing Suno stems together. Model gentle odd-order transformer harmonics, subtle low-end head-bump resonance around 65 Hz, and natural smooth high-frequency roll-off above 16 kHz to tame brittle AI digital sheen. Include knobs for Tape Drive, Bias Warmth, Console Crosstalk, Head Bump, and Dry/Wet Mix.',
+    stems: 'Master Bus, Full-Mix Warmth Pass, Acoustic & Live Band Stems',
+    sweet: 'Tape Drive: 30% | Bias Warmth: 45% | Head Bump: 20% | Dry/Wet Mix: 80%',
+    tweak: 'Use on harsh AI-generated synths at 55% Tape Drive to immediately round off brittle upper harmonics.'
+  },
+  {
+    id: 4, cat: 'mix', catLabel: 'Mix Utility',
+    title: '4. Tonal De-Harsh & Mud Sculptor',
+    prompt: 'Create a surgical dynamic resonance suppressor and tonal balance EQ tuned for AI-generated audio stems. Dynamically tame boxy low-mid buildup between 220 Hz and 420 Hz and smooth piercing digital resonances between 2.8 kHz and 5.5 kHz only when they spike, leaving clean transients untouched. Include knobs for Mud Cut, Harshness Tame, Focus Tilt, Speed, and Dry/Wet Mix.',
+    stems: 'Suno Vocals, Distorted Guitars, Full Mix Bus',
+    sweet: 'Mud Cut: 35% | Harshness Tame: 45% | Focus Tilt: 0% | Dry/Wet Mix: 100%',
+    tweak: 'Pair right before Vocal Air & Stereo Widener so only clean, de-harshed frequencies get lifted.'
+  },
+  {
+    id: 5, cat: 'time', catLabel: 'Time & Mod',
+    title: '5. Lush Vocal Doubler & Micro-Pitch Chorus',
+    prompt: 'Build a lush studio micro-pitch vocal doubler and analog BBD chorus designed to thicken thin center vocals without washing out lyric clarity. Detune left and right voices subtly by +/- 9 cents with slight randomized timing drift (12 to 24 ms) and a 250 Hz high-pass filter on the wet signal so low frequencies never phase. Include knobs for Detune Cents, Stereo Spread, Drift Rate, Tone Warmth, and Wet Mix.',
+    stems: 'Pop/Synth-Pop Choruses, Alt-R&B Hooks, Backing Stacks',
+    sweet: 'Detune Cents: 9 | Stereo Spread: 75% | Drift Rate: 25% | Wet Mix: 28%',
+    tweak: 'Automate Wet Mix from 0% in verses up to 45% on the chorus downbeat for effortless hook lift.'
+  },
+  {
+    id: 6, cat: 'time', catLabel: 'Time & Mod',
+    title: '6. Rhythmic Trance Gate & Sidechain Pump',
+    prompt: 'Create a tempo-synced 16-step rhythmic trance gate and ducking sidechain pump processor. Slice sustained synth pads or vocal chords into crisp rhythmic pulses synced to 1/8th or 1/16th notes with smooth click-free attack/release envelopes and optional alternating stereo pan bounces. Include knobs for Pattern Rate, Gate Depth, Envelope Smoothness, Stereo Bounce, and Wet Mix.',
+    stems: 'Synth Pads, Choir Swells, Held Vocal Stems, EDM Builds',
+    sweet: 'Pattern Rate: 1/16 | Gate Depth: 70% | Smoothness: 30% | Wet Mix: 65%',
+    tweak: 'Place on a long held guitar chord or string pad in a trap/DnB bridge to turn static texture into kinetic rhythm.'
+  },
+  {
+    id: 7, cat: 'time', catLabel: 'Time & Mod',
+    title: '7. Vintage EMT Plate & Slapback Chamber',
+    prompt: 'Design a classic 1960s steel plate reverb combined with an optional pre-reverb analog tape slapback delay. Produce dense, smooth, metallic-yet-warm decay tails with an adjustable pre-delay gap so dry vocals sit forward in the mix, plus a built-in 180 Hz to 7 kHz bandpass filter inside the reverb tank. Include knobs for Decay Time, Pre-Delay, Slapback Amount, Tank Damping, and Wet Mix.',
+    stems: 'Indie Rock Vocals, Snare Drums, Clean Electric Guitar, Soul Ballads',
+    sweet: 'Decay Time: 1.8s | Pre-Delay: 35ms | Slapback Amount: 20% | Wet Mix: 22%',
+    tweak: 'Turn Decay Time down to 0.6s and boost Slapback Amount to 50% for classic 1950s rockabilly and surf vocal slap.'
+  },
+  {
+    id: 8, cat: 'time', catLabel: 'Time & Mod',
+    title: '8. Dub Tape Echo & Ping-Pong Throw',
+    prompt: 'Create a gritty Space Echo-inspired multi-head analog tape delay with tempo-synced ping-pong stereo throws and spring-colored feedback saturation. Roll off highs and lows on each repeating echo so delays sink naturally behind the vocal, and add subtle tape flutter modulation on long feedback tails. Include knobs for Delay Sync, Feedback, Stereo Ping-Pong, Tape Dirt, and Wet Mix.',
+    stems: 'Reggae/Dub Skanks, Grime Adlibs, Rap End-of-Line Throws, Synth Leads',
+    sweet: 'Delay Sync: 1/4 Dotted | Feedback: 40% | Ping-Pong: 80% | Tape Dirt: 45% | Wet Mix: 25%',
+    tweak: 'Automate Wet Mix only onto the last word of a rap bar to create clean producer delay throws without muddying verses.'
+  },
+  {
+    id: 9, cat: 'fx', catLabel: 'Experimental FX',
+    title: '9. Lo-Fi Cassette & Vinyl Warper',
+    prompt: 'Build an authentic worn cassette deck and dusty vinyl character processor. Combine subtle pitch wow-and-flutter instability, gentle 12-bit sample-rate crunch, warm midrange tape compression, and adjustable organic vinyl crackle and mechanical hiss generators with a warm steep low-pass tone filter. Include knobs for Wow & Flutter, Bit Grit, Tone Cutoff, Crackle Level, and Dry/Wet Mix.',
+    stems: 'Chillhop Rhodes/Pianos, Song Intros, Acoustic Guitar Bridges, Memphis Phonk',
+    sweet: 'Wow & Flutter: 30% | Bit Grit: 15% | Tone Cutoff: 6.5 kHz | Crackle Level: 20% | Dry/Wet: 100%',
+    tweak: 'Run an intro 4-bar full mix through this plugin at 100% Wet, then bypass it sharply on the chorus drop for instant cinematic impact.'
+  },
+  {
+    id: 10, cat: 'fx', catLabel: 'Experimental FX',
+    title: '10. Glitch Stutter & Granular Slicer',
+    prompt: 'Create a tempo-locked micro-stutter glitch buffer and granular pitch-reverse slicer for hyperpop, neurofunk, and trap transitions. Capture short rhythmic audio slices (1/16th to 1/64th note) and apply randomized reverse flips, octave-up shimmer grains, and stereo stutter sweeps without losing bar alignment. Include knobs for Slice Density, Reverse Chance, Pitch Grain, Scatter Width, and Wet Mix.',
+    stems: 'Hyperpop Vocals, Drum Fills, EDM Risers, Transition Stems',
+    sweet: 'Slice Density: 55% | Reverse Chance: 40% | Pitch Grain: +12 st | Wet Mix: 45%',
+    tweak: 'Automate Wet Mix to 100% only on beat 4 of every 8th bar to create pro glitch turnarounds automatically.'
+  },
+  {
+    id: 11, cat: 'fx', catLabel: 'Experimental FX',
+    title: '11. Shimmer Cathedral & Octave Bloom',
+    prompt: 'Design an infinite ambient cathedral reverb paired with a silky octave-up (+12 semitones) and fifth (+7 semitones) pitch-shifted feedback shimmer engine. Gently swell atmospheric tails like bowed glass while rolling off harsh sub frequencies below 200 Hz and filtering shimmering highs for a dreamy cinematic halo. Include knobs for Bloom Decay, Octave Shimmer, Swell Attack, Darken Filter, and Wet Mix.',
+    stems: 'Ambient Guitars, Felt Piano, Female Vocal Adlibs, Sci-Fi Pads',
+    sweet: 'Bloom Decay: 6.5s | Octave Shimmer: 35% | Swell Attack: 40% | Wet Mix: 35%',
+    tweak: 'Feed a single dry acoustic guitar harmonic or whispered adlib at 75% Wet to generate instant background cinematic pad layers.'
+  },
+  {
+    id: 12, cat: 'fx', catLabel: 'Experimental FX',
+    title: '12. Radio Megaphone & Tube Telephone Drive',
+    prompt: 'Build a gritty vintage megaphone, AM radio, and saturated tube telephone filter plugin. Apply steep 450 Hz high-pass and 3.2 kHz low-pass resonant bandpass shaping paired with asymmetric vacuum-tube overdrive, subtle speaker cone breakup, and tight optical peak leveling so filtered vocals cut aggressively through dense 808 mixes. Include knobs for Bandpass Focus, Tube Drive, Cone Grit, Compression, and Dry/Wet Mix.',
+    stems: 'Rap Intro Adlibs, Metalcore Pre-Breakdown Vocals, Rock Verse Hooks',
+    sweet: 'Bandpass Focus: 55% | Tube Drive: 60% | Cone Grit: 35% | Dry/Wet: 100%',
+    tweak: 'Blend Dry/Wet at 25% underneath a clean lead rap vocal to give it aggressive midrange radio bite without losing chest weight.'
+  }
+];
+
+let activeCat = 'all';
+const grid = document.getElementById('grid');
+const searchEl = document.getElementById('search');
+
+function render() {
+  const q = searchEl.value.trim().toLowerCase();
+  const filtered = PLUGINS.filter(p => {
+    const catOk = activeCat === 'all' || p.cat === activeCat;
+    const textOk = !q || [p.title, p.prompt, p.stems, p.sweet, p.tweak].join(' ').toLowerCase().includes(q);
+    return catOk && textOk;
+  });
+  grid.innerHTML = filtered.map(p => {
+    const cls = p.cat === 'mix' ? 'cat-mix' : (p.cat === 'time' ? 'cat-time' : 'cat-fx');
+    return `
+      <article class="card">
+        <div class="card-top">
+          <h2>${p.title}</h2>
+          <span class="badge ${cls}">${p.catLabel}</span>
+        </div>
+        <div class="prompt-box">${p.prompt}</div>
+        <div class="meta"><strong>Target Stems:</strong> ${p.stems}</div>
+        <div class="meta"><strong>Sweet Spot:</strong> ${p.sweet}</div>
+        <div class="meta"><strong>Creative Tweak:</strong> ${p.tweak}</div>
+        <div class="actions">
+          <span class="count">${p.prompt.length} chars</span>
+          <button class="btn" data-id="${p.id}">Copy Plugin Prompt</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCat = btn.dataset.cat;
+    render();
+  });
+});
+
+searchEl.addEventListener('input', render);
+
+grid.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-id]');
+  if (!btn) return;
+  const item = PLUGINS.find(p => p.id === Number(btn.dataset.id));
+  if (!item) return;
+  try {
+    await navigator.clipboard.writeText(item.prompt);
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy Plugin Prompt'; btn.classList.remove('copied'); }, 1400);
+  } catch {
+    alert('Clipboard copy blocked by browser; please copy directly from the box.');
+  }
+});
+
+render();
+</script>
+</body>
+</html>

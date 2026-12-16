@@ -1,0 +1,13 @@
+# Environments, caches & secrets
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+models/
+
+# Runtime & OS artifacts
+.cknc_errors.log
+.DS_Store
+Thumbs.db
+*.tmp
